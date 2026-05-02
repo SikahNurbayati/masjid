@@ -8,7 +8,6 @@ use App\Http\Controllers\ActivitiesController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\ArismaController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\Admin\AdminDonationController;
 use App\Http\Controllers\Admin\AdminMessageController;
 use App\Http\Controllers\FcmController;
 
@@ -29,6 +28,5 @@ Route::post('/fcm/register', [FcmController::class, 'register'])->name('fcm.regi
 // Admin pages protected by admin.role middleware.
 // Catatan untuk tim: middleware 'admin.role' harus diimplementasikan supaya routing ini terlindungi.
 Route::prefix('admin')->middleware(['admin.role'])->group(function () {
-	Route::get('/donations', AdminDonationController::class)->name('admin.donations');
 	Route::get('/messages', AdminMessageController::class)->name('admin.messages');
 });
