@@ -11,3 +11,4 @@ abstract class CmsPage extends Page
 
     protected static ?string $cluster = CmsCluster::class;
 }
+//
