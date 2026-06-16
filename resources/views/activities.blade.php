@@ -2,17 +2,25 @@
 @extends('layouts.app')
 
 @section('content')
-	<section class="section" style="background:var(--bg-soft)">
+	@include('partials.page-hero', [
+		'pageTitle' => ($pageTitle ?? 'Activities'),
+		'crumbCurrent' => ($pageTitle ?? 'Activities'),
+	])
+	<section class="section act2">
+		<div class="act2-ornament" aria-hidden="true"></div>
 		<div class="container">
-			<div class="act-head">
+			<div class="act-head act2-head">
 				<div>
-					<div class="act-kicker">Activities</div>
-					<h1 class="title text-3xl m-0">Kegiatan</h1>
-					<p class="act-sub">{{ $routineDescription ?? 'Daftar kegiatan rutin dan dokumentasi kegiatan hari besar.' }}</p>
+					<div class="act-kicker act2-kicker">{{ $pageKicker ?? 'Activities' }}</div>
+					<h2 class="act2-title">{{ $pageTitle ?? 'Kegiatan' }}</h2>
+					<div class="act2-ornament2" aria-hidden="true">
+						<span></span><span></span><span></span><span></span><span></span>
+					</div>
+					<p class="act-sub act2-sub">{{ $routineDescription ?? 'Daftar kegiatan rutin dan dokumentasi kegiatan hari besar.' }}</p>
 				</div>
 				<div class="act-tabs" role="tablist" aria-label="Tab Kegiatan">
-					<button id="tabBtn-routine" class="act-tab active" role="tab" aria-selected="true" aria-controls="tab-routine" onclick="switchTab('routine')">Pengajian Rutin</button>
-					<button id="tabBtn-holidays" class="act-tab" role="tab" aria-selected="false" aria-controls="tab-holidays" onclick="switchTab('holidays')">Hari Besar</button>
+					<button id="tabBtn-routine" class="act-tab active" role="tab" aria-selected="true" aria-controls="tab-routine" onclick="switchTab('routine')">{{ $routineTabLabel ?? 'Pengajian Rutin' }}</button>
+					<button id="tabBtn-holidays" class="act-tab" role="tab" aria-selected="false" aria-controls="tab-holidays" onclick="switchTab('holidays')">{{ $holidayTabLabel ?? 'Hari Besar' }}</button>
 				</div>
 			</div>
 
@@ -73,41 +81,77 @@
 	</section>
 
 	<style>
+		.act2{
+			position:relative;
+			background: linear-gradient(180deg, #fffaf0 0%, #fff 55%, #fffaf0 100%);
+			overflow:hidden;
+		}
+		.act2-ornament{
+			position:absolute;
+			inset:0;
+			opacity:.10;
+			pointer-events:none;
+			background-image:
+				url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke='%23ac9454' stroke-opacity='0.45' stroke-width='1'%3E%3Cpath d='M130 10c32 0 61 13 82 34s34 50 34 82-13 61-34 82-50 34-82 34-61-13-82-34-34-50-34-82 13-61 34-82 50-34 82-34Z'/%3E%3Cpath d='M130 52c21 0 40 9 53 22s22 32 22 53-9 40-22 53-32 22-53 22-40-9-53-22-22-32-22-53 9-40 22-53 32-22 53-22Z'/%3E%3Cpath d='M130 94c10 0 20 4 27 11s11 17 11 27-4 20-11 27-17 11-27 11-20-4-27-11-11-17-11-27 4-20 11-27 17-11 27-11Z'/%3E%3Cpath d='M130 0v260M0 130h260M40 40l180 180M220 40 40 220'/%3E%3C/g%3E%3C/svg%3E");
+			background-size: 340px 340px;
+			background-repeat: repeat;
+		}
 		.act-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; margin-bottom:1.25rem; }
-		.act-kicker{ font-size:.8rem; letter-spacing:.18em; text-transform:uppercase; color:rgba(46,39,32,.7); margin-bottom:.35rem; }
-		.act-sub{ margin:.5rem 0 0; color:rgba(46,39,32,.74); max-width: 70ch; line-height:1.7; }
+		.act2-head{ position:relative; z-index:1; }
+		.act2-kicker{ font-size:.78rem; letter-spacing:.18em; text-transform:uppercase; color:rgba(46,39,32,.62); margin-bottom:.55rem; font-weight:400; }
+		.act2-title{
+			margin:0;
+			font-family:'Cinzel', Georgia, serif;
+			font-weight:500;
+			letter-spacing:.05em;
+			text-transform:uppercase;
+			color:#2e2720;
+			font-size: clamp(1.75rem, 2.9vw, 2.35rem);
+			line-height:1.2;
+		}
+		.act2-ornament2{ display:flex; gap:.35rem; margin:.85rem 0 .75rem; }
+		.act2-ornament2 span{
+			width:5px; height:5px; border-radius:999px;
+			background: rgba(172,148,84,.92);
+			box-shadow: 0 0 0 6px rgba(172,148,84,.10);
+		}
+		.act2-sub{ margin:0; color:rgba(46,39,32,.72); max-width: 70ch; line-height:1.8; font-size:.92rem; font-weight:300; }
 		.act-tabs{ display:flex; gap:.6rem; flex-wrap:wrap; }
 		.act-tab{
-			border:1px solid rgba(172,148,84,.22);
-			background:#fff;
-			color:#2e2720;
-			padding:.6rem .9rem;
+			border:1px solid rgba(172,148,84,.20);
+			background:rgba(255,255,255,.80);
+			color:rgba(46,39,32,.86);
+			padding:.55rem .85rem;
 			border-radius:999px;
 			cursor:pointer;
-			font-weight:800;
-			transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease;
+			font-weight:400;
+			font-size:.78rem;
+			letter-spacing:.12em;
+			text-transform:uppercase;
+			transition: transform 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 		}
-		.act-tab.active{ background:rgba(172,148,84,.14); color:var(--primary-dark); }
+		.act-tab.active{ background:rgba(172,148,84,.14); color:rgba(46,39,32,.92); border-color: rgba(172,148,84,.35); }
 		.act-tab:hover{ transform: translateY(-1px); box-shadow:0 10px 26px rgba(0,0,0,.08); }
 
 		.act-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:1.1rem; }
 		.act-card{
 			display:block;
 			text-align:left;
-			background:#fff7e6;
-			border:1px solid rgba(172,148,84,.16);
+			background:#fff;
+			border:1px solid rgba(17,24,39,.08);
 			padding:0;
 			cursor:pointer;
 			color:inherit;
 			text-decoration:none;
 			overflow:hidden;
 			border-radius:18px;
-			transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+			box-shadow: 0 18px 50px rgba(17,24,39,.10);
+			transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 		}
 		.act-card:hover{
 			transform: translateY(-3px);
-			box-shadow: 0 18px 46px rgba(0,0,0,.10);
-			background:#fff2d6;
+			box-shadow: 0 22px 64px rgba(17,24,39,.14);
+			border-color: rgba(172,148,84,.28);
 		}
 		.act-media{
 			aspect-ratio: 16 / 11;
@@ -115,21 +159,22 @@
 			background:#efe7d5;
 		}
 		.act-media img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform 260ms ease; }
-		.act-card:hover .act-media img{ transform: scale(1.03); }
+		.act-card:hover .act-media img{ transform: scale(1.06); }
 		.act-body{ padding:1rem 1rem .95rem; }
 		.act-meta{ font-size:.78rem; color:rgba(46,39,32,.72); margin-bottom:.5rem; }
 		.act-title{
-			font-family:'Playfair Display', Georgia, 'Times New Roman', serif;
-			font-size:1.08rem;
-			font-weight:900;
+			font-family:'Cinzel', Georgia, serif;
+			font-size:1.02rem;
+			font-weight:500;
 			color:#2e2720;
 			margin-bottom:.45rem;
-			line-height:1.2;
-			letter-spacing:-.01em;
+			line-height:1.28;
+			letter-spacing:.04em;
+			text-transform:uppercase;
 		}
 		.act-desc{
-			font-size:.78rem;
-			line-height:1.6;
+			font-size:.84rem;
+			line-height:1.75;
 			color:rgba(46,39,32,.78);
 			margin-bottom:.85rem;
 			display:-webkit-box;
@@ -141,23 +186,25 @@
 			display:flex;
 			align-items:center;
 			justify-content:space-between;
-			color:var(--primary);
-			font-weight:900;
-		}
-		.act-cta span:first-child{
-			font-size:.95rem;
-			letter-spacing:-.01em;
+			color: rgba(172,148,84,.95);
+			font-weight:400;
+			font-size:.78rem;
+			letter-spacing:.14em;
+			text-transform:uppercase;
 		}
 		.act-arrow{
 			display:inline-flex;
 			align-items:center;
 			justify-content:center;
-			background:transparent;
-			border:0;
+			width:34px;
+			height:34px;
+			border-radius:999px;
+			background: rgba(172,148,84,.12);
+			border:1px solid rgba(172,148,84,.18);
 			transition: transform 180ms ease, background 180ms ease;
 			font-size:1.1rem;
 		}
-		.act-card:hover .act-arrow{ transform: translateX(2px); }
+		.act-card:hover .act-arrow{ transform: translateX(2px); background: rgba(172,148,84,.18); }
 
 		.hol-wrap{ display:grid; grid-template-columns:260px 1fr; gap:1.25rem; align-items:start; }
 		.hol-years{

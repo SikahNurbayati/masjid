@@ -8,24 +8,26 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminBasicAuth
 {
-	public function handle(Request $request, Closure $next): Response
-	{
-		$user = env('ADMIN_USER');
-		$pass = env('ADMIN_PASS');
-		if (! $user || ! $pass) {
-			return new Response('Admin credentials not configured.', 503);
-		}
+    public function handle(Request $request, Closure $next): Response
+    {
+        $config = config('masjid.admin_basic_auth', []);
+        $enabled = (bool) ($config['enabled'] ?? false);
+        $user = $config['user'] ?? null;
+        $pass = $config['pass'] ?? null;
 
-		$providedUser = $request->getUser();
-		$providedPass = $request->getPassword();
+        if (! $enabled || ! filled($user) || ! filled($pass)) {
+            return $next($request);
+        }
 
-		if ($providedUser !== $user || $providedPass !== $pass) {
-			$headers = ['WWW-Authenticate' => 'Basic realm="Admin"'];
-			return new Response('Unauthorized.', 401, $headers);
-		}
+        $providedUser = $request->getUser();
+        $providedPass = $request->getPassword();
 
-		return $next($request);
-	}
+        if ($providedUser !== $user || $providedPass !== $pass) {
+            return new Response('Unauthorized.', 401, [
+                'WWW-Authenticate' => 'Basic realm="Panel Admin Masjid"',
+            ]);
+        }
+
+        return $next($request);
+    }
 }
-
-

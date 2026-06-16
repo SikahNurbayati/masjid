@@ -41,7 +41,18 @@ return [
         'messaging_sender_id' => env('FIREBASE_MESSAGING_SENDER_ID'),
         'app_id' => env('FIREBASE_APP_ID'),
         'vapid_key' => env('FIREBASE_VAPID_KEY'),
+        'service_account' => env('FIREBASE_SERVICE_ACCOUNT'),
         'server_key' => env('FCM_SERVER_KEY'),
+        'web_push_enabled' => filled(env('FIREBASE_API_KEY'))
+            && filled(env('FIREBASE_PROJECT_ID'))
+            && filled(env('FIREBASE_MESSAGING_SENDER_ID'))
+            && filled(env('FIREBASE_APP_ID'))
+            && filled(env('FIREBASE_VAPID_KEY')),
+        'backend_enabled' => filled(env('FIREBASE_SERVICE_ACCOUNT')) && is_readable((string) env('FIREBASE_SERVICE_ACCOUNT')),
+        'dispatch_sync_in_local' => filter_var(
+            env('FIREBASE_DISPATCH_SYNC_LOCAL', true),
+            FILTER_VALIDATE_BOOLEAN,
+        ),
     ],
 
 ];

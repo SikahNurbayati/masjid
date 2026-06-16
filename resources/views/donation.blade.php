@@ -2,6 +2,10 @@
 @extends('layouts.app')
 
 @section('content')
+	@include('partials.page-hero', [
+		'pageTitle' => 'Donation',
+		'crumbCurrent' => 'Donation',
+	])
 	@php($cats = [
 		['key' => 'infaq', 'title' => 'Infaq', 'desc' => 'Dukungan operasional masjid dan layanan jamaah.'],
 		['key' => 'construction', 'title' => 'Pembangunan', 'desc' => 'Perbaikan & pengembangan fasilitas masjid.'],
@@ -48,7 +52,7 @@
 								@php($key = $cat['key'])
 								<button type="button" class="don2-cat" data-cat="{{ $key }}" onclick="selectCategory('{{ $key }}')" aria-label="Pilih {{ $cat['title'] }}">
 									<span class="don2-cat-title">{{ $cat['title'] }}</span>
-									<span class="don2-cat-meta">{{ $progress[$key]['percent'] ?? 0 }}%</span>
+									<span class="don2-cat-meta">{{ \App\Support\DonationTotals::formatPercentId((float) ($progress[$key]['percent'] ?? 0)) }}%</span>
 								</button>
 							@endforeach
 						</div>
@@ -62,7 +66,7 @@
 							<div class="don2-progress-foot" id="don2-progress-foot">Donatur: <strong>{{ $progress['infaq']['donors'] ?? 0 }}</strong></div>
 						</div>
 
-						<form action="{{ route('donation') }}" method="post" enctype="multipart/form-data" class="don2-form">
+						<form action="{{ route('donation.store') }}" method="post" enctype="multipart/form-data" class="don2-form">
 							@csrf
 							<div class="don2-grid">
 								<div class="don2-field">
@@ -79,6 +83,11 @@
 									<label>Alamat</label>
 									<input type="text" name="address" value="{{ old('address') }}" placeholder="Opsional">
 									@error('address')<div class="don2-err">{{ $message }}</div>@enderror
+								</div>
+								<div class="don2-field">
+									<label>Jumlah donasi (Rp)</label>
+									<input type="text" name="amount" id="donation-amount" value="{{ old('amount') }}" inputmode="numeric" autocomplete="off" placeholder="Contoh: 100.000" required>
+									@error('amount')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 								<div class="don2-field">
 									<label>Kategori</label>
@@ -203,9 +212,9 @@
 		.don2-panel{
 			background:#fff;
 			border-radius:18px;
-			box-shadow: 0 18px 52px rgba(0,0,0,.10);
-			padding: 1.65rem 1.65rem 1.55rem;
-			border:1px solid rgba(17,24,39,.06);
+			box-shadow: 0 14px 40px rgba(17,24,39,.08);
+			padding: 1.75rem 1.75rem 1.6rem;
+			border:1px solid rgba(17,24,39,.07);
 		}
 		.don2-panel-kicker{
 			font-size:.78rem;
@@ -216,15 +225,22 @@
 		}
 		.don2-panel-title{
 			font-family:'Playfair Display', Georgia, 'Times New Roman', serif;
-			font-weight:700;
-			font-size:1.2rem;
+			font-weight:600;
+			font-size:1.15rem;
 			color:#2e2720;
 			margin-bottom:1.1rem;
 		}
 
-		.don2-cats{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:1rem; }
+		/* Infaq + Pembangunan satu baris; Sedekah Yatim baris berikutnya (lebar penuh) */
+		.don2-cats{
+			display:grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap:.55rem;
+			margin-bottom:1.15rem;
+		}
+		.don2-cat:last-child{ grid-column: 1 / -1; }
 		.don2-cat{
-			border:1px solid rgba(172,148,84,.20);
+			border:1px solid rgba(172,148,84,.22);
 			background:#fff;
 			border-radius:999px;
 			padding:.45rem .7rem;
@@ -232,6 +248,9 @@
 			display:inline-flex;
 			gap:.6rem;
 			align-items:center;
+			justify-content:center;
+			width:100%;
+			min-width:0;
 			font-size:.86rem;
 			color:#2e2720;
 			transition: background 160ms ease, border-color 160ms ease;
@@ -240,26 +259,26 @@
 		.don2-cat-meta{ color:rgba(46,39,32,.60); font-size:.82rem; }
 		.don2-cat.active{ background:rgba(172,148,84,.14); border-color:rgba(172,148,84,.40); }
 
-		.don2-progress{ background:#fffaf0; border:1px solid rgba(172,148,84,.16); border-radius:14px; padding:1rem 1rem .95rem; margin-bottom:1.25rem; }
+		.don2-progress{ background:#fffaf0; border:1px solid rgba(172,148,84,.16); border-radius:16px; padding:1.05rem 1.05rem 1rem; margin-bottom:1.35rem; }
 		.don2-progress-top{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin-bottom:.5rem; }
-		.don2-progress-label{ font-weight:600; color:#2e2720; font-size:.9rem; }
-		.don2-progress-value{ font-weight:700; color:#2e2720; font-size:.9rem; }
+		.don2-progress-label{ font-weight:500; color:#2e2720; font-size:.9rem; }
+		.don2-progress-value{ font-weight:600; color:#2e2720; font-size:.9rem; }
 		.don2-bar{ height:8px; background:rgba(17,24,39,.08); border-radius:999px; overflow:hidden; }
 		.don2-bar > span{ display:block; height:100%; background:linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius:999px; }
 		.don2-progress-foot{ margin-top:.6rem; font-size:.84rem; color:rgba(46,39,32,.72); line-height:1.7; }
 
-		.don2-form{ margin-top:.25rem; }
+		.don2-form{ margin-top:.15rem; padding-top:1.25rem; border-top:1px solid rgba(17,24,39,.06); }
 		.don2-grid{
 			display:grid;
 			grid-template-columns:1fr 1fr;
-			gap: .95rem 1.05rem;
+			gap: 1.05rem 1.1rem;
 			align-items:start;
 		}
 		.don2-field--full{ grid-column: 1 / -1; }
 		.don2-field{ min-width:0; }
 		.don2-field label{
 			display:block;
-			font-size:.68rem;
+			font-size:.66rem;
 			letter-spacing:.12em;
 			text-transform:uppercase;
 			color:rgba(46,39,32,.60);
@@ -268,8 +287,8 @@
 		}
 		.don2-field input, .don2-field select{
 			width:100%;
-			padding:.7rem .85rem;
-			border:1px solid rgba(17,24,39,.10);
+			padding:.75rem .9rem;
+			border:1px solid rgba(17,24,39,.09);
 			border-radius:16px;
 			background:#fff;
 			outline:none;
@@ -277,6 +296,16 @@
 			line-height:1.6;
 			min-height:44px;
 			transition: border-color 160ms ease, box-shadow 160ms ease;
+		}
+		.don2-field select{
+			-webkit-appearance:none;
+			-moz-appearance:none;
+			appearance:none;
+			padding-right:2.65rem; /* ruang untuk icon dropdown */
+			background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 10l5 5 5-5' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+			background-repeat:no-repeat;
+			background-position:right 1rem center; /* biar tidak mepet kanan */
+			background-size:16px 16px;
 		}
 		.don2-field input[type="file"]{
 			padding:.55rem .75rem;
@@ -289,11 +318,11 @@
 			box-shadow: 0 0 0 4px rgba(172,148,84,.12);
 		}
 		.don2-err{ margin-top:.35rem; font-size:.82rem; color:#b91c1c; }
-		.don2-actions{ margin-top:1.25rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
+		.don2-actions{ margin-top:1.35rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
 		.don2-actions .btn{ padding:.55rem 1.05rem; font-size:.82rem; }
 		.don2-actions .btn.btn-outline{ border-width:1px; }
 
-		.don2-pay{ margin-top:1.6rem; padding-top:1.2rem; border-top:1px solid rgba(17,24,39,.06); }
+		.don2-pay{ margin-top:1.7rem; padding-top:1.25rem; border-top:1px solid rgba(17,24,39,.06); }
 		.don2-pay-kicker{
 			font-size:.72rem;
 			letter-spacing:.12em;
@@ -303,7 +332,7 @@
 		}
 		.don2-pay-title{
 			font-family:'Playfair Display', Georgia, 'Times New Roman', serif;
-			font-weight:700;
+			font-weight:600;
 			font-size:.98rem;
 			color:#2e2720;
 			margin-bottom:.75rem;
@@ -313,25 +342,30 @@
 			display:flex;
 			align-items:flex-start;
 			justify-content:space-between;
-			gap:1rem;
-			padding:.7rem .8rem;
-			border-radius:12px;
-			border:1px solid rgba(17,24,39,.06);
+			gap:0.5rem;
+			padding:.85rem .9rem;
+			border-radius:16px;
+			border:1px solid rgba(17,24,39,.07);
 			background:#fff;
 		}
-		.don2-pay-label{ font-size:.92rem; font-weight:600; color:#2e2720; }
-		.don2-pay-sub{ font-size:.84rem; color:rgba(46,39,32,.70); margin-top:.2rem; }
+		.don2-pay-label{ font-size:.92rem; font-weight:500; color:#2e2720; line-height:1.35; }
+		.don2-pay-sub{ font-size:.70rem; color:rgba(46,39,32,.62); margin-top:.15rem; line-height:1.55; }
 		.don2-copy{
-			border:1px solid rgba(172,148,84,.22);
-			background:rgba(172,148,84,.14);
-			color:var(--primary-dark);
+			border:1px solid rgba(17,24,39,.10);
+			background:rgba(17,24,39,.04);
+			color:rgba(46,39,32,.78);
 			border-radius:999px;
-			padding:.3rem .6rem;
+			padding:.32rem .65rem;
 			cursor:pointer;
-			font-weight:600;
-			font-size:.84rem;
+			font-weight:500;
+			font-size:.78rem;
+			letter-spacing:.02em;
+			transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 		}
-		.don2-copy:hover{ background:rgba(172,148,84,.20); }
+		.don2-copy:hover{ background:rgba(17,24,39,.06); border-color:rgba(172,148,84,.24); transform: translateY(-1px); }
+
+		/* make action buttons feel lighter */
+		.don2-actions .btn{ box-shadow:none; }
 
 		@media (max-width: 1000px){
 			.don2-split{ grid-template-columns: 1fr; }
@@ -364,7 +398,7 @@
 			if(progress && progress[key]){
 				label && (label.textContent = mapTitle[key] || key);
 				value && (value.textContent = progress[key].total || 'Rp 0');
-				bar && (bar.style.width = (progress[key].percent || 0) + '%');
+				bar && (bar.style.width = Math.min(100, parseFloat(progress[key].percent) || 0) + '%');
 				foot && (foot.innerHTML = 'Donatur: <strong>' + (progress[key].donors || 0) + '</strong>');
 			}
 		}
@@ -384,8 +418,30 @@
 		}
 
 		(function init(){
-			const initial = document.getElementById('donation-category')?.value || 'infaq';
+			const params = new URLSearchParams(window.location.search);
+			const fromQuery = params.get('category');
+			const allowed = ['infaq', 'construction', 'orphans'];
+			const initial = allowed.includes(fromQuery)
+				? fromQuery
+				: (document.getElementById('donation-category')?.value || 'infaq');
 			selectCategory(initial);
+		})();
+
+		(function setupAmountRupiah(){
+			const el = document.getElementById('donation-amount');
+			if (!el) return;
+			function fmt(v){
+				const d = String(v ?? '').replace(/\D/g, '');
+				if (!d) return '';
+				return d.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+			}
+			el.addEventListener('input', function(){
+				const next = fmt(el.value);
+				if (el.value === next) return;
+				el.value = next;
+				try { el.setSelectionRange(next.length, next.length); } catch (e) {}
+			});
+			if (el.value) el.value = fmt(el.value);
 		})();
 	</script>
 @endsection
