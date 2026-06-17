@@ -186,16 +186,16 @@ final class PrayerTimes
                     'method' => $method,
                 ]);
         } catch (\Throwable) {
-            return null;
+            return self::fetchTodayFromEquran($tz, $cacheTtl);
         }
 
         if (! $response->successful()) {
-            return null;
+            return self::fetchTodayFromEquran($tz, $cacheTtl);
         }
 
         $timings = $response->json('data.timings');
         if (! is_array($timings)) {
-            return null;
+            return self::fetchTodayFromEquran($tz, $cacheTtl);
         }
 
         $map = [
@@ -212,17 +212,122 @@ final class PrayerTimes
 
         foreach ($map as $apiKey => $label) {
             $raw = $timings[$apiKey] ?? null;
+
             if (! is_string($raw) || trim($raw) === '') {
                 continue;
             }
+
             $time = self::normalizeTimeString($raw);
+
             try {
                 $dt = Carbon::parse($ymd.' '.$time, $tz);
             } catch (\Throwable) {
                 continue;
             }
+
             $items[] = [
                 'key' => strtolower($apiKey),
+                'label' => $label,
+                'time' => $time,
+                'iso' => $dt->toIso8601String(),
+            ];
+        }
+
+        if ($items === []) {
+            return self::fetchTodayFromEquran($tz, $cacheTtl);
+        }
+
+        $payload = [
+            'date' => $ymd,
+            'timezone' => $tz,
+            'items' => $items,
+        ];
+
+        Cache::put($cacheKey, $payload, $cacheTtl);
+
+        return $payload;
+    }
+
+    /**
+     * @return array{
+     *   date:string,
+     *   timezone:string,
+     *   items:list<array{key:string,label:string,time:string,iso:string}>
+     * }|null
+     */
+    private static function fetchTodayFromEquran(string $tz, int $cacheTtl): ?array
+    {
+        $now = Carbon::now($tz);
+        $ymd = $now->format('Y-m-d');
+
+        $cacheKey = 'prayer_equran_kota_depok_'.$ymd;
+
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        try {
+            $response = Http::timeout(8)
+                ->acceptJson()
+                ->asJson()
+                ->post('https://equran.id/api/v2/shalat', [
+                    'provinsi' => 'Jawa Barat',
+                    'kabkota' => 'Kota Depok',
+                    'bulan' => (int) $now->format('n'),
+                    'tahun' => (int) $now->format('Y'),
+                ]);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $rows = $response->json('data.jadwal');
+
+        if (! is_array($rows)) {
+            return null;
+        }
+
+        $today = collect($rows)->first(function ($row) use ($ymd, $now) {
+            return ($row['tanggal_lengkap'] ?? null) === $ymd
+                || (int) ($row['tanggal'] ?? 0) === (int) $now->format('j');
+        });
+
+        if (! is_array($today)) {
+            return null;
+        }
+
+        $map = [
+            'subuh' => 'Subuh',
+            'terbit' => 'Terbit',
+            'dzuhur' => 'Dzuhur',
+            'ashar' => 'Ashar',
+            'maghrib' => 'Maghrib',
+            'isya' => 'Isya',
+        ];
+
+        $items = [];
+
+        foreach ($map as $key => $label) {
+            $raw = $today[$key] ?? null;
+
+            if (! is_string($raw) || trim($raw) === '') {
+                continue;
+            }
+
+            $time = self::normalizeTimeString($raw);
+
+            try {
+                $dt = Carbon::parse($ymd.' '.$time, $tz);
+            } catch (\Throwable) {
+                continue;
+            }
+
+            $items[] = [
+                'key' => $key,
                 'label' => $label,
                 'time' => $time,
                 'iso' => $dt->toIso8601String(),
@@ -238,6 +343,7 @@ final class PrayerTimes
             'timezone' => $tz,
             'items' => $items,
         ];
+
         Cache::put($cacheKey, $payload, $cacheTtl);
 
         return $payload;
