@@ -16,6 +16,7 @@ use App\Support\CmsMediaPath;
 use App\Support\CmsStorage;
 use App\Support\DonationTotals;
 use App\Support\MapEmbedUrl;
+use App\Support\PrayerTimes;
 use App\Support\VideoEmbedUrl;
 use Illuminate\Support\Facades\Route;
 
@@ -132,7 +133,7 @@ final class HomePublicView
             'constructionCtaLabel' => $construction->cta_label ?? 'Donasi',
             'constructionCtaUrl' => route('donation'),
 
-            'prayerTimes' => null,
+            'prayerTimes' => PrayerTimes::todayForSite($site, $media->map_embed_url),
 
             'donationPitchKicker' => $pitch->kicker,
             'donationMotivationTitle' => $pitch->title,

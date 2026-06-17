@@ -17,6 +17,12 @@
         html, body { margin:0; padding:0; font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; color:var(--text); background:var(--bg); }
         h1, h2, h3, .display, .brand { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
 		.container { width:100%; max-width:1200px; margin:0 auto; padding:0 3rem; }
+		@media (max-width: 900px){
+			.container { padding:0 1.25rem; }
+		}
+		@media (max-width: 480px){
+			.container { padding:0 0.875rem; }
+		}
         .btn { display:inline-block; padding:.50rem 1rem; background:var(--primary); color:#fff; text-decoration:none; font-weight:400; transition:background .2s ease; font-size:0.8rem; border-radius:999px; }
 		.btn:hover { background:var(--primary-dark); color: #fff}
 		.btn-outline { background:transparent; border:2px solid var(--primary); color:var(--primary); border-radius:999px; }
@@ -286,8 +292,56 @@
 		.site-nav a.active{ color: rgba(172,148,84,.95); }
 
 		@media (max-width: 900px){
-			.site-nav{ gap: .95rem; }
-			.site-nav a{ font-size:.74rem; }
+			.site-nav{ gap: .75rem; }
+			.site-nav a{ font-size:.72rem; letter-spacing:.10em; }
+		}
+		@media (max-width: 600px){
+			.site-header{ padding:.85rem 0 .7rem; }
+			.site-header-inner{ gap:.45rem; }
+			.site-toprow{ font-size:.64rem; letter-spacing:.08em; gap:.5rem; }
+			.site-admin-login{ font-size:.58rem; padding:.2rem .5rem; }
+			.site-brand .logo{ width:32px; height:32px; }
+			.site-brand .brand-text{ font-size:.82rem; letter-spacing:.10em; }
+			.site-nav{ gap:.45rem .35rem; }
+			.site-nav a{ font-size:.66rem; letter-spacing:.08em; padding:.28rem .05rem; line-height:1.2; }
+		}
+		@media (max-width: 480px){
+			.site-header{ padding:.7rem 0 .6rem; }
+			.site-toprow .left{
+				font-size:.58rem;
+				letter-spacing:.06em;
+				max-width:42%;
+				overflow:hidden;
+				text-overflow:ellipsis;
+			}
+			.site-toprow-actions{ gap:.3rem; }
+			.site-toprow a.right{ font-size:.58rem; }
+			.site-brand{ gap:.4rem; max-width:100%; }
+			.site-brand .brand-text{
+				font-size:.72rem;
+				letter-spacing:.08em;
+				white-space:normal;
+				text-align:center;
+				line-height:1.2;
+				max-width:min(100%, 16rem);
+			}
+			.site-nav{
+				display:grid;
+				grid-template-columns:repeat(6, minmax(0, 1fr));
+				gap:.28rem .12rem;
+				width:100%;
+				max-width:100%;
+			}
+			.site-nav a{
+				grid-column:span 2;
+				font-size:.6rem;
+				letter-spacing:.06em;
+				padding:.24rem 0;
+				text-align:center;
+				line-height:1.15;
+			}
+			.site-nav a:nth-child(4){ grid-column:2 / span 2; }
+			.site-nav a:nth-child(5){ grid-column:4 / span 2; }
 		}
 
 		/* (Front-end accordions removed; admin uses collapsible sections) */
