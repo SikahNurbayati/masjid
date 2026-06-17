@@ -7,10 +7,6 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Panel hanya boleh dibuka setelah pengguna menekan Sign in di beranda
- * (bukan dengan mengetik /admin di address bar).
- */
 class RequirePanelEntryGate
 {
     public function handle(Request $request, Closure $next): Response
@@ -19,10 +15,16 @@ class RequirePanelEntryGate
             return $next($request);
         }
 
+        // Kalau user sudah login, izinkan masuk admin.
+        // Gate hanya untuk mencegah guest membuka /admin langsung.
+        if ($request->user()) {
+            return $next($request);
+        }
+
         if (PanelEntry::isGranted()) {
             return $next($request);
         }
 
-        return redirect()->route('home');
+        return redirect()->to('/');
     }
 }

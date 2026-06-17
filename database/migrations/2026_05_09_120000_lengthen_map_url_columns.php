@@ -8,9 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('home_page_media', function (Blueprint $table) {
-            $table->text('map_embed_url')->nullable()->change();
-        });
+        if (Schema::hasTable('home_page_media') && Schema::hasColumn('home_page_media', 'map_embed_url')) {
+            Schema::table('home_page_media', function (Blueprint $table) {
+                $table->text('map_embed_url')->nullable()->change();
+            });
+        }
 
         if (Schema::hasTable('site_settings') && Schema::hasColumn('site_settings', 'map_url')) {
             Schema::table('site_settings', function (Blueprint $table) {
@@ -21,9 +23,11 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('home_page_media', function (Blueprint $table) {
-            $table->string('map_embed_url')->nullable()->change();
-        });
+        if (Schema::hasTable('home_page_media') && Schema::hasColumn('home_page_media', 'map_embed_url')) {
+            Schema::table('home_page_media', function (Blueprint $table) {
+                $table->string('map_embed_url')->nullable()->change();
+            });
+        }
 
         if (Schema::hasTable('site_settings') && Schema::hasColumn('site_settings', 'map_url')) {
             Schema::table('site_settings', function (Blueprint $table) {
