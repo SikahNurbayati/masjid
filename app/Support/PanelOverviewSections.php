@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Filament\Clusters\Cms\CmsCluster;
+use App\Filament\Clusters\Cms\Pages\ManageDonasi;
 use App\Filament\Clusters\Cms\Pages\ManageBeranda;
 use App\Filament\Clusters\Cms\Pages\ManageHeaderNavigasi;
 use App\Filament\Clusters\Cms\Pages\ManageKegiatanJadwal;
@@ -70,6 +71,7 @@ final class PanelOverviewSections
             items: [
                 [ManageBeranda::class, 'Beranda', 'Hero, donasi, kegiatan di halaman utama'],
                 [ManageProfilSejarah::class, 'Profil & sejarah', 'Tentang masjid dan timeline'],
+                [ManageDonasi::class, 'Donasi', 'Konten halaman donasi dan metode pembayaran'],
                 [ManageHeaderNavigasi::class, 'Header & navigasi', 'Menu dan identitas situs'],
                 [ManageKegiatanJadwal::class, 'Kegiatan & jadwal', 'Agenda dan kalender kegiatan'],
             ],

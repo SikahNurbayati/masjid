@@ -21,7 +21,7 @@
 				</div>
 			</div>
 
-			<div class="actd2-grid">
+			<div class="actd2-stack">
 				<div class="actd2-panel">
 					<div class="actd2-panel-head">
 						<div class="actd2-panel-kicker">Overview</div>
@@ -95,11 +95,12 @@
 			box-shadow: 0 0 0 6px rgba(172,148,84,.10);
 		}
 
-		.actd2-grid{
-			display:grid;
-			grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
-			gap:1.25rem;
-			align-items:start;
+		.actd2-stack{
+			display:flex;
+			flex-direction:column;
+			gap:1.15rem;
+			max-width:900px;
+			margin:0 auto;
 			position:relative;
 			z-index:1;
 		}
@@ -156,7 +157,7 @@
 			box-shadow: 0 12px 30px rgba(17,24,39,.10);
 			transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
 			flex:0 0 auto;
-			width: clamp(240px, 28vw, 360px);
+			width: clamp(260px, 32vw, 380px);
 		}
 		.actd2-thumb:hover{ transform: translateY(-1px); box-shadow: 0 14px 34px rgba(17,24,39,.10); border-color: rgba(172,148,84,.22); }
 		.actd2-thumb img{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -206,9 +207,10 @@
 		}
 		.actd2-lightbox-close:hover{ background: rgba(0,0,0,.55); }
 
-		@media (max-width: 980px){
-			.actd2-grid{ grid-template-columns: 1fr; }
-			.actd2-thumb{ width: 320px; }
+		@media (max-width: 640px){
+			.actd2-stack{ gap:1rem; }
+			.actd2-panel{ padding:1.1rem 1rem 1rem; border-radius:16px; }
+			.actd2-thumb{ width: 280px; }
 		}
 		@media (prefers-reduced-motion: reduce){
 			.actd2-track{ animation:none; }

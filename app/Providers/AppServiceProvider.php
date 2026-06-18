@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\SiteSettings;
+use App\Support\IslamicDate;
 use App\Support\MapEmbedUrl;
 use App\Support\PanelEntry;
 use Illuminate\Auth\Events\Logout;
@@ -68,10 +69,13 @@ class AppServiceProvider extends ServiceProvider
             $site = SiteSettings::instance();
             $phone = $site->phone ?: '+62 812-3456-7890';
             $email = $site->email ?: 'info@masjid.local';
+            $now = now()->timezone((string) config('app.timezone', 'Asia/Jakarta'))->locale('id');
 
             $view->with([
                 'site' => $site,
                 'mosqueName' => $site->mosqueDisplayName(),
+                'headerGregorianDate' => $now->translatedFormat('D, d M Y'),
+                'headerIslamicDate' => IslamicDate::todayLabel(),
                 'phoneTop' => $phone,
                 'emailTop' => $email,
                 /** @deprecated Gunakan phoneTop — disamakan untuk blade kontak */

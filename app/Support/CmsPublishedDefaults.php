@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\ActivitiesPageContent;
+use App\Models\DonationPageContent;
 use App\Models\HomePageContent;
 use App\Models\ProfilePageContent;
 use App\Models\SiteSettings;
@@ -327,6 +328,46 @@ final class CmsPublishedDefaults
         return [
             'routine_programs' => ['min' => 1, 'label' => 'Program pengajian rutin'],
             'holiday_events' => ['min' => 1, 'label' => 'Acara hari besar'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function donationFormDefaults(): array
+    {
+        return DonationPageContent::defaultAttributes();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function donationRequiredStringFields(): array
+    {
+        return [
+            'page_title' => 'Judul halaman donasi',
+            'intro_kicker' => 'Kicker panel pengantar',
+            'intro_title' => 'Judul panel pengantar',
+            'intro_lead' => 'Paragraf pengantar donasi',
+            'intro_mini_payment_label' => 'Label info pembayaran',
+            'intro_mini_payment_value' => 'Nilai info pembayaran',
+            'intro_mini_confirm_label' => 'Label info konfirmasi',
+            'intro_mini_confirm_value' => 'Nilai info konfirmasi',
+            'form_kicker' => 'Kicker form donasi',
+            'form_title' => 'Judul form donasi',
+            'payment_section_kicker' => 'Kicker metode pembayaran',
+            'payment_section_title' => 'Judul metode pembayaran',
+        ];
+    }
+
+    /**
+     * @return array<string, array{min: int, label: string}>
+     */
+    public static function donationRequiredRepeaters(): array
+    {
+        return [
+            'categories' => ['min' => 1, 'label' => 'Kategori donasi'],
+            'payment_methods' => ['min' => 1, 'label' => 'Metode pembayaran'],
         ];
     }
 

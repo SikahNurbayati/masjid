@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Donation;
+use App\Models\DonationPageContent;
 use App\Models\HomeConstructionHighlight;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -136,13 +137,13 @@ final class DonationTotals
      */
     public static function progressByCategory(): array
     {
-        $constructionGoal = (int) (HomeConstructionHighlight::instance()->goal_amount ?: 500_000_000);
-        $constructionGoal = max(1, $constructionGoal);
+        $goals = DonationPageContent::instance()->categoryGoalAmounts();
+        $constructionGoal = max(1, (int) ($goals[Donation::CATEGORY_CONSTRUCTION] ?? HomeConstructionHighlight::instance()->goal_amount ?: 500_000_000));
 
         $goals = [
-            Donation::CATEGORY_INFAQ => 200_000_000,
-            Donation::CATEGORY_CONSTRUCTION => max(1, $constructionGoal),
-            Donation::CATEGORY_ORPHANS => 150_000_000,
+            Donation::CATEGORY_INFAQ => max(1, (int) ($goals[Donation::CATEGORY_INFAQ] ?? 200_000_000)),
+            Donation::CATEGORY_CONSTRUCTION => $constructionGoal,
+            Donation::CATEGORY_ORPHANS => max(1, (int) ($goals[Donation::CATEGORY_ORPHANS] ?? 150_000_000)),
         ];
 
         $rows = Donation::query()

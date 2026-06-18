@@ -367,16 +367,16 @@
 			aspect-ratio: 16 / 11;
 			border-radius:16px;
 			overflow:hidden;
-			background:#111;
-			border:1px solid rgba(17,24,39,.10);
-			box-shadow: 0 18px 50px rgba(17,24,39,.12);
+			background:transparent;
+			border:0;
+			box-shadow: 0 18px 50px rgba(17,24,39,.10);
 		}
 		.about2-frame img{
 			width:100%;
 			height:100%;
 			object-fit:cover;
 			display:block;
-			transform: scale(1.02);
+			transform: scale(1);
 			transition: transform 480ms ease;
 		}
 		.about2-frame:hover img{ transform: scale(1.06); }
