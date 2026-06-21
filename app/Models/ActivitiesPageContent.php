@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CmsStorage;
 use App\Support\RoutineProgramSchedule;
 use Illuminate\Database\Eloquent\Model;
 
@@ -295,7 +296,7 @@ class ActivitiesPageContent extends Model
             'schedule' => (string) ($p['schedule'] ?? ''),
             'speaker' => (string) ($p['speaker'] ?? ''),
             'desc' => (string) ($p['desc'] ?? ''),
-            'images' => $images !== [] ? $images : [HomePageContent::publicUrlForPath('img/kegiatan1.jpg')],
+            'images' => $images !== [] ? $images : [CmsStorage::publicUrl('img/kegiatan1.jpg')],
         ];
     }
 
@@ -318,7 +319,7 @@ class ActivitiesPageContent extends Model
     {
         $images = $this->resolveImageList($e['images'] ?? []);
         $cover = (string) ($e['image'] ?? '');
-        $imageUrl = $cover !== '' ? HomePageContent::publicUrlForPath($cover) : ($images[0] ?? HomePageContent::publicUrlForPath('img/kegiatan1.jpg'));
+        $imageUrl = $cover !== '' ? CmsStorage::publicUrl($cover) : ($images[0] ?? CmsStorage::publicUrl('img/kegiatan1.jpg'));
 
         return [
             'id' => (string) ($e['id'] ?? ''),
@@ -352,7 +353,7 @@ class ActivitiesPageContent extends Model
         }
 
         return array_values(array_filter(array_map(
-            fn (mixed $u): string => is_string($u) ? HomePageContent::publicUrlForPath($u) : '',
+            fn (mixed $u): string => is_string($u) ? CmsStorage::publicUrl($u) : '',
             $list
         )));
     }

@@ -4,7 +4,7 @@ namespace App\Support;
 
 use App\Models\ActivitiesPageContent;
 use App\Models\DonationPageContent;
-use App\Models\HomePageContent;
+use App\Support\HomeBerandaSeedDefaults;
 use App\Models\ProfilePageContent;
 use App\Models\SiteSettings;
 use Illuminate\Support\Arr;
@@ -114,7 +114,7 @@ final class CmsPublishedDefaults
      */
     public static function berandaFormDefaults(): array
     {
-        $d = HomePageContent::defaultAttributes();
+        $d = HomeBerandaSeedDefaults::attributes();
 
         return [
             'hero_kicker' => $d['hero_kicker'],
