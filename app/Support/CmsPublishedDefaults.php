@@ -142,12 +142,6 @@ final class CmsPublishedDefaults
 
             'activities_kicker' => $d['activities_kicker'],
             'activities_heading' => $d['activities_heading'],
-            'activities' => collect($d['activities'])->map(fn (array $row): array => [
-                'activity_type' => 'general',
-                'image' => (string) ($row['image'] ?? ''),
-                'title' => (string) ($row['title'] ?? ''),
-                'description' => (string) ($row['desc'] ?? ''),
-            ])->values()->all(),
 
             'support_kicker' => $d['support_kicker'],
             'support_heading' => $d['support_heading'],
@@ -163,11 +157,6 @@ final class CmsPublishedDefaults
             'events_kicker' => $d['events_kicker'],
             'events_heading' => $d['events_heading'],
             'events_image' => $d['events_image'],
-            'upcoming_events' => collect($d['upcoming_events'])->map(fn (array $row): array => [
-                'title' => (string) ($row['title'] ?? ''),
-                'starts_at' => (string) ($row['date'] ?? ''),
-                'summary' => (string) ($row['summary'] ?? ''),
-            ])->values()->all(),
 
             'construction_kicker' => 'Donasi pembangunan',
             'construction_heading' => 'Progres Donasi Pembangunan',
@@ -240,9 +229,7 @@ final class CmsPublishedDefaults
     public static function berandaRequiredRepeaters(): array
     {
         return [
-            'activities' => ['min' => 1, 'label' => 'Daftar kegiatan beranda'],
             'support_cards' => ['min' => 1, 'label' => 'Kartu support us'],
-            'upcoming_events' => ['min' => 1, 'label' => 'Agenda kegiatan terdekat'],
         ];
     }
 

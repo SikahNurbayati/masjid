@@ -117,12 +117,6 @@ class ManageBeranda extends CmsPage
 
             'activities_kicker' => $actSection->kicker,
             'activities_heading' => $actSection->heading,
-            'activities' => $actSection->items()->orderBy('sort_order')->get()->map(fn ($i): array => [
-                'activity_type' => $i->activity_type ?? 'general',
-                'image' => $i->image,
-                'title' => $i->title,
-                'description' => $i->description,
-            ])->values()->all(),
 
             'support_kicker' => $support->kicker,
             'support_heading' => $support->heading,
@@ -138,11 +132,6 @@ class ManageBeranda extends CmsPage
             'events_kicker' => $events->kicker,
             'events_heading' => $events->heading,
             'events_image' => $events->side_image,
-            'upcoming_events' => $events->events()->orderBy('sort_order')->get()->map(fn ($e): array => [
-                'title' => $e->title,
-                'starts_at' => $e->starts_at,
-                'summary' => $e->summary,
-            ])->values()->all(),
 
             'construction_kicker' => $construction->kicker,
             'construction_heading' => $construction->heading,
@@ -245,19 +234,6 @@ class ManageBeranda extends CmsPage
                 'heading' => $state['activities_heading'] ?? null,
             ]);
             $actSection->save();
-            $actSection->items()->delete();
-            foreach ($state['activities'] ?? [] as $idx => $row) {
-                if (! is_array($row)) {
-                    continue;
-                }
-                $actSection->items()->create([
-                    'sort_order' => (int) $idx,
-                    'activity_type' => (string) ($row['activity_type'] ?? 'general'),
-                    'image' => $row['image'] ?? null,
-                    'title' => (string) ($row['title'] ?? ''),
-                    'description' => (string) ($row['description'] ?? ''),
-                ]);
-            }
 
             $support = HomeSupportSection::instance();
             $support->fill([
@@ -288,18 +264,6 @@ class ManageBeranda extends CmsPage
                 'side_image' => $state['events_image'] ?? null,
             ]);
             $evSection->save();
-            $evSection->events()->delete();
-            foreach ($state['upcoming_events'] ?? [] as $idx => $row) {
-                if (! is_array($row)) {
-                    continue;
-                }
-                $evSection->events()->create([
-                    'sort_order' => (int) $idx,
-                    'title' => (string) ($row['title'] ?? ''),
-                    'starts_at' => $row['starts_at'] ?? null,
-                    'summary' => (string) ($row['summary'] ?? ''),
-                ]);
-            }
 
             $construction = HomeConstructionHighlight::instance();
             $construction->fill([
