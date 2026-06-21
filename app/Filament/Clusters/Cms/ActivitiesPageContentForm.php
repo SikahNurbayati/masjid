@@ -3,6 +3,7 @@
 namespace App\Filament\Clusters\Cms;
 
 use App\Support\CmsImageUploadDefaults;
+use App\Support\HomepageActivityCatalog;
 use App\Support\RoutineProgramSchedule;
 use App\Support\RoutineSchedule;
 use Filament\Forms\Components\DatePicker;
@@ -37,6 +38,22 @@ final class ActivitiesPageContentForm
                     TextInput::make('routine_tab_label')->label('Label tab pengajian rutin')->maxLength(80),
                     TextInput::make('holiday_tab_label')->label('Label tab hari besar')->maxLength(80),
                 ]),
+            Section::make('Tampilan beranda')
+                ->description('Kegiatan terdekat di beranda dihitung otomatis dari jadwal rutin & tanggal hari besar di bawah.')
+                ->collapsible()
+                ->collapsed()
+                ->schema([
+                    Placeholder::make('homepage_featured_hint')
+                        ->label('Grid kegiatan beranda')
+                        ->content(new HtmlString(
+                            '<p class="text-sm text-gray-600 dark:text-gray-400">'
+                            .'Centang <strong>Tampil di beranda</strong> pada minimal '
+                            .HomepageActivityCatalog::MIN_FEATURED
+                            .' kegiatan (rutin atau hari besar). Urutan mengikuti posisi di form ini.'
+                            .'</p>'
+                        ))
+                        ->columnSpanFull(),
+                ]),
             Section::make('Pengajian rutin')
                 ->description('Judul dan hari kegiatan wajib diisi. ID URL dibuat otomatis dari judul.')
                 ->collapsible()
@@ -46,6 +63,10 @@ final class ActivitiesPageContentForm
                         ->label('Program')
                         ->schema([
                             Hidden::make('id'),
+                            Toggle::make('show_on_homepage')
+                                ->label('Tampil di beranda')
+                                ->default(false)
+                                ->helperText('Centang untuk menampilkan kegiatan ini di grid beranda.'),
                             TextInput::make('title')->label('Judul')->required()->maxLength(200),
                             Toggle::make('push_reminder_enabled')
                                 ->label('Pengingat push H-1')
@@ -115,6 +136,10 @@ final class ActivitiesPageContentForm
                         ->label('Acara')
                         ->schema([
                             Hidden::make('id'),
+                            Toggle::make('show_on_homepage')
+                                ->label('Tampil di beranda')
+                                ->default(false)
+                                ->helperText('Centang untuk menampilkan kegiatan ini di grid beranda.'),
                             TextInput::make('year')->label('Tahun')->numeric()->minValue(1900)->maxValue(2100)->required(),
                             TextInput::make('title')->label('Judul')->required()->maxLength(200),
                             DatePicker::make('date')

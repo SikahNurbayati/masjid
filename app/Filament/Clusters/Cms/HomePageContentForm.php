@@ -3,14 +3,16 @@
 namespace App\Filament\Clusters\Cms;
 
 use App\Support\CmsImageUploadDefaults;
-use Filament\Forms\Components\DateTimePicker;
+use App\Support\HomepageActivityCatalog;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Illuminate\Support\HtmlString;
 
 final class HomePageContentForm
 {
@@ -105,34 +107,21 @@ final class HomePageContentForm
                     ]),
                 ]),
             Section::make('Kegiatan (grid)')
+                ->description('Kartu kegiatan diambil otomatis dari menu Kegiatan & jadwal (centang "Tampil di beranda").')
                 ->collapsible()
                 ->collapsed()
                 ->columns(2)
                 ->schema([
                     TextInput::make('activities_kicker')->label('Teks kecil di atas judul')->maxLength(80),
                     TextInput::make('activities_heading')->label('Judul blok')->maxLength(160),
-                    Repeater::make('activities')
-                        ->label('Daftar kegiatan')
-                        ->schema([
-                            Select::make('activity_type')
-                                ->label('Tipe kegiatan')
-                                ->options([
-                                    'routine' => 'Pengajian rutin',
-                                    'holiday' => 'Hari besar',
-                                    'general' => 'Umum',
-                                ])
-                                ->default('general'),
-                            CmsImageUploadDefaults::applyCardThumbnail(
-                                FileUpload::make('image')
-                                    ->label('Gambar')
-                                    ->disk('public')
-                                    ->directory('cms/home/activities'),
-                            )->imageEditor(),
-                            TextInput::make('title')->label('Judul')->maxLength(200),
-                            Textarea::make('description')->label('Deskripsi')->rows(2),
-                        ])
-                        ->collapsible()
-                        ->reorderable()
+                    Placeholder::make('activities_source_hint')
+                        ->label('Sumber data')
+                        ->content(new HtmlString(
+                            '<p class="text-sm text-gray-600 dark:text-gray-400">'
+                            .'Atur kegiatan yang tampil di <strong>CMS → Kegiatan & jadwal</strong>. '
+                            .'Minimal '.HomepageActivityCatalog::MIN_FEATURED.' kegiatan harus dicentang "Tampil di beranda".'
+                            .'</p>'
+                        ))
                         ->columnSpanFull(),
                 ]),
             Section::make('Support us')
@@ -169,6 +158,7 @@ final class HomePageContentForm
                         ->columnSpanFull(),
                 ]),
             Section::make('Kegiatan terdekat')
+                ->description('Agenda dihitung otomatis dari jadwal rutin & tanggal hari besar terdekat.')
                 ->collapsible()
                 ->collapsed()
                 ->columns(2)
@@ -182,20 +172,15 @@ final class HomePageContentForm
                             ->directory('cms/home/events')
                             ->columnSpanFull(),
                     )->imageEditor(),
-                    Repeater::make('upcoming_events')
-                        ->label('Daftar agenda')
-                        ->schema([
-                            TextInput::make('title')->label('Judul')->required()->maxLength(200),
-                            DateTimePicker::make('starts_at')
-                                ->label('Tanggal & jam')
-                                ->seconds(false)
-                                ->native(false)
-                                ->required()
-                                ->columnSpanFull(),
-                            Textarea::make('summary')->label('Ringkasannya')->rows(2),
-                        ])
-                        ->collapsible()
-                        ->reorderable()
+                    Placeholder::make('upcoming_events_source_hint')
+                        ->label('Sumber agenda')
+                        ->content(new HtmlString(
+                            '<p class="text-sm text-gray-600 dark:text-gray-400">'
+                            .'Sistem menampilkan hingga '.HomepageActivityCatalog::MAX_UPCOMING
+                            .' kegiatan terdekat berdasarkan hari/jam rutin dan tanggal hari besar dari '
+                            .'<strong>Kegiatan & jadwal</strong>. Tidak perlu diisi manual di sini.'
+                            .'</p>'
+                        ))
                         ->columnSpanFull(),
                 ]),
             Section::make('Progres donasi pembangunan')

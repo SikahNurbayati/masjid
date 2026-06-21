@@ -15,6 +15,7 @@ use App\Models\SiteSettings;
 use App\Support\CmsMediaPath;
 use App\Support\CmsStorage;
 use App\Support\DonationTotals;
+use App\Support\HomepageActivityCatalog;
 use App\Support\MapEmbedUrl;
 use App\Support\PublicPageCache;
 use App\Support\VideoEmbedUrl;
@@ -47,11 +48,9 @@ final class HomePublicView
         $about = HomeAbout::instance();
         $officers = HomeOfficerRoster::instance();
         $actSection = HomeActivitySection::instance();
-        $actSection->load('items');
         $support = HomeSupportSection::instance();
         $support->load('cards');
         $events = HomeEventSection::instance();
-        $events->load('events');
         $construction = HomeConstructionHighlight::instance();
         $pitch = HomeDonationPitch::instance();
         $media = HomePageMedia::instance();
@@ -93,23 +92,7 @@ final class HomePublicView
 
             'activitiesKicker' => $actSection->kicker,
             'activitiesHeading' => $actSection->heading,
-            'activities' => $actSection->items->map(function ($item): array {
-                $t = (string) ($item->activity_type ?? 'general');
-                $typeLabel = match ($t) {
-                    'routine' => 'Pengajian rutin',
-                    'holiday' => 'Hari besar',
-                    default => 'Umum',
-                };
-
-                return [
-                    'image' => CmsStorage::publicUrl((string) ($item->image ?? '')),
-                    'title' => (string) $item->title,
-                    'desc' => (string) $item->description,
-                    'type' => $t,
-                    'typeLabel' => $typeLabel,
-                    'link' => route('activities'),
-                ];
-            })->all(),
+            'activities' => HomepageActivityCatalog::featuredCards(),
 
             'supportKicker' => self::nonEmpty($support->kicker, 'Butuh bantuan'),
             'supportHeading' => self::nonEmpty($support->heading, 'Dukung kami'),
@@ -119,27 +102,7 @@ final class HomePublicView
             'eventsKicker' => $events->kicker,
             'eventsHeading' => $events->heading,
             'eventsImageUrl' => CmsStorage::publicUrl((string) ($events->side_image ?: 'img/hero1.jpg')),
-            'upcomingEvents' => $events->events->map(function ($e): array {
-                $dt = $e->starts_at;
-                if ($dt) {
-                    $localized = $dt->copy()->locale('id');
-                    $day = $localized->format('d');
-                    $month = strtoupper($localized->translatedFormat('M'));
-                    $label = $localized->translatedFormat('l, d M Y').', pkl. '.$localized->format('H:i');
-                } else {
-                    $day = '—';
-                    $month = '';
-                    $label = 'Jadwal & waktu menyusun';
-                }
-
-                return [
-                    'title' => (string) $e->title,
-                    'date' => $label,
-                    'summary' => (string) ($e->summary ?? ''),
-                    'day' => $day,
-                    'month' => $month,
-                ];
-            })->all(),
+            'upcomingEvents' => HomepageActivityCatalog::upcomingEvents(),
 
             'constructionKicker' => $construction->kicker,
             'constructionHeading' => $construction->heading,

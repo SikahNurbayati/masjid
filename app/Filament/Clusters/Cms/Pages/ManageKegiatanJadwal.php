@@ -9,6 +9,8 @@ use App\Support\CmsPublishedDefaults;
 use App\Support\CmsMediaPath;
 use App\Support\CmsStorage;
 use App\Support\HolidayEventSlug;
+use App\Support\HomepageActivityCatalog;
+use App\Support\PublicPageCache;
 use App\Support\RoutineProgramSchedule;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -234,6 +236,18 @@ class ManageKegiatanJadwal extends CmsPage
             $state = $this->mutateFormDataBeforeSave($state);
             CmsPublishedDefaults::assertRequiredStrings($state, CmsPublishedDefaults::activitiesRequiredStringFields());
             CmsPublishedDefaults::assertRequiredRepeaters($state, CmsPublishedDefaults::activitiesRequiredRepeaters());
+
+            $featuredCount = HomepageActivityCatalog::countFeatured(
+                is_array($state['routine_programs'] ?? null) ? $state['routine_programs'] : [],
+                is_array($state['holiday_events'] ?? null) ? $state['holiday_events'] : [],
+            );
+            if ($featuredCount < HomepageActivityCatalog::MIN_FEATURED) {
+                throw ValidationException::withMessages([
+                    'routine_programs' => 'Centang "Tampil di beranda" pada minimal '
+                        .HomepageActivityCatalog::MIN_FEATURED
+                        .' kegiatan (rutin atau hari besar). Saat ini: '.$featuredCount.'.',
+                ]);
+            }
         } catch (ValidationException $exception) {
             Notification::make()
                 ->title('Konten wajib tidak boleh dikosongkan')
@@ -255,5 +269,7 @@ class ManageKegiatanJadwal extends CmsPage
             ->title('Kegiatan & jadwal disimpan.')
             ->success()
             ->send();
+
+        PublicPageCache::forgetHome();
     }
 }
