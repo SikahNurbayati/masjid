@@ -55,25 +55,23 @@
 							@endforeach
 						</div>
 					</div>
-					<div>
-						<div class="act-grid">
-							@foreach(($holidayEvents ?? []) as $event)
-								<a class="act-card" href="{{ route('activities.show', ['type' => 'holiday', 'id' => $event['id'] ?? ($event['title'] ?? 'x')]) }}" aria-label="Detail {{ $event['title'] ?? 'Event' }}">
-									<div class="act-media">
-										<img src="{{ $event['image'] ?? 'https://picsum.photos/seed/'.($event['title'] ?? 'x').'/960/640' }}" alt="{{ $event['title'] ?? '' }}">
+					<div class="act-grid act-grid--holidays">
+						@foreach(($holidayEvents ?? []) as $event)
+							<a class="act-card" href="{{ route('activities.show', ['type' => 'holiday', 'id' => $event['id'] ?? ($event['title'] ?? 'x')]) }}" aria-label="Detail {{ $event['title'] ?? 'Event' }}">
+								<div class="act-media">
+									<img src="{{ $event['image'] ?? 'https://picsum.photos/seed/'.($event['title'] ?? 'x').'/960/640' }}" alt="{{ $event['title'] ?? '' }}">
+								</div>
+								<div class="act-body">
+									<div class="act-meta" data-year="{{ $event['year'] ?? '' }}">{{ $event['year'] ?? '-' }} • {{ $event['date'] ?? '' }}</div>
+									<div class="act-title">{{ $event['title'] ?? 'Hari Besar' }}</div>
+									<div class="act-desc">{{ $event['summary'] ?? 'Dokumentasi kegiatan dan rangkaian acara.' }}</div>
+									<div class="act-cta">
+										<span>Detail</span>
+										<span class="act-arrow" aria-hidden="true">→</span>
 									</div>
-									<div class="act-body">
-										<div class="act-meta" data-year="{{ $event['year'] ?? '' }}">{{ $event['year'] ?? '-' }} • {{ $event['date'] ?? '' }}</div>
-										<div class="act-title">{{ $event['title'] ?? 'Hari Besar' }}</div>
-										<div class="act-desc">{{ $event['summary'] ?? 'Dokumentasi kegiatan dan rangkaian acara.' }}</div>
-										<div class="act-cta">
-											<span>Detail</span>
-											<span class="act-arrow" aria-hidden="true">→</span>
-										</div>
-									</div>
-								</a>
-							@endforeach
-						</div>
+								</div>
+							</a>
+						@endforeach
 					</div>
 				</div>
 			</div>
@@ -206,34 +204,61 @@
 		}
 		.act-card:hover .act-arrow{ transform: translateX(2px); background: rgba(172,148,84,.18); }
 
-		.hol-wrap{ display:grid; grid-template-columns:260px 1fr; gap:1.25rem; align-items:start; }
+		.hol-wrap{
+			display:flex;
+			flex-direction:column;
+			align-items:flex-start;
+			gap:1.15rem;
+		}
 		.hol-years{
+			display:inline-flex;
+			align-items:center;
+			flex-wrap:wrap;
+			gap:.65rem 1rem;
+			width:fit-content;
+			max-width:100%;
 			background:#fff;
 			border:1px solid rgba(17,24,39,.06);
 			box-shadow: 0 14px 34px rgba(0,0,0,.08);
-			padding:1.1rem 1.1rem 1rem;
+			padding:.85rem 1.1rem;
 			border-radius:16px;
 		}
-		.hol-title{ font-weight:900; color:#2e2720; margin-bottom:.75rem; }
-		.hol-chips{ display:flex; flex-wrap:wrap; gap:.5rem; }
+		.hol-title{
+			font-weight:500;
+			color:#2e2720;
+			margin:0;
+			font-size:.78rem;
+			letter-spacing:.14em;
+			text-transform:uppercase;
+			white-space:nowrap;
+		}
+		.hol-chips{ display:flex; flex-wrap:wrap; gap:.5rem; flex:0 1 auto; }
 		.hol-chip{
 			border:1px solid rgba(172,148,84,.22);
 			background:#fff;
 			color:#2e2720;
-			padding:.45rem .7rem;
+			padding:.45rem .75rem;
 			border-radius:999px;
 			cursor:pointer;
-			font-weight:800;
+			font-weight:500;
+			font-size:.88rem;
 		}
 		.hol-chip:hover{ background:rgba(172,148,84,.14); }
+		.act-grid--holidays{ grid-template-columns: repeat(3, 1fr); }
 
 		@media (max-width: 1000px){
 			.act-head{ flex-direction:column; align-items:flex-start; }
 			.act-grid{ grid-template-columns: repeat(2, 1fr); }
-			.hol-wrap{ grid-template-columns:1fr; }
+			.act-grid--holidays{ grid-template-columns: repeat(2, 1fr); }
 		}
 		@media (max-width: 640px){
-			.act-grid{ grid-template-columns: 1fr; }
+			.act-grid,
+			.act-grid--holidays{ grid-template-columns: 1fr; }
+			.hol-years{
+				flex-direction:column;
+				align-items:flex-start;
+				gap:.55rem;
+			}
 		}
 	</style>
 

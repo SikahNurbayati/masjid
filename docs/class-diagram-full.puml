@@ -1,0 +1,153 @@
+@startuml ClassDiagram-MasjidAnnur
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+
+title Class Diagram Lengkap\nSistem Informasi Website Masjid Annur
+
+package "Autentikasi & Notifikasi" {
+
+  class User <<Entity>> {
+    - id : bigint
+    - name : string
+    - email : string
+    - password : string
+    - role : string
+    --
+    + canAccessPanel() : bool
+    + fcmTokens() : HasMany
+  }
+
+  class FcmToken <<Entity>> {
+    - id : bigint
+    - user_id : bigint {nullable}
+    - token : text
+    - token_hash : string
+    - is_active : boolean
+    --
+    + user() : BelongsTo
+  }
+
+  class NotificationSetting <<Singleton>> {
+    - notifications_enabled : boolean
+    - prompt_on_load : boolean
+    - auto_weekly_pembangunan_enabled : boolean
+    - auto_routine_reminder_enabled : boolean
+    --
+    + instance() : NotificationSetting
+  }
+
+  class PushNotification <<Entity>> {
+    - id : bigint
+    - created_by_user_id : bigint {nullable}
+    - title : string
+    - body : text
+    - target_audience : string
+    - status : string
+    --
+    + createdBy() : BelongsTo
+  }
+}
+
+package "Transaksi & Keuangan" {
+
+  class Donation <<Entity>> {
+    - full_name : string
+    - phone : string
+    - category : enum
+    - amount : decimal
+    - source : string
+    - payment_method : string
+    - receipt_path : string
+  }
+
+  class Expense <<Entity>> {
+    - title : string
+    - amount : decimal
+    - expense_date : date
+    - notes : text
+  }
+
+  class ContactMessage <<Entity>> {
+    - name : string
+    - email : string
+    - message : text
+  }
+}
+
+package "CMS Halaman & Pengaturan Situs" {
+
+  class SiteSettings <<Singleton>> {
+    - brand_primary : string
+    - brand_secondary : string
+    - logo_path : string
+    - main_navigation : json
+    - page_headers : json
+    - prayer_latitude : float
+    - prayer_longitude : float
+    --
+    + instance() : SiteSettings
+  }
+
+  class ProfilePageContent <<Singleton>> {
+    - mosque_name : string
+    - history : text
+    - history_timeline : json
+    - vision : text
+    - missions : json
+    - structure : json
+    --
+    + instance() : ProfilePageContent
+  }
+
+  class ActivitiesPageContent <<Singleton>> {
+    - page_title : string
+    - routine_programs : json
+    - holiday_events : json
+    --
+    + instance() : ActivitiesPageContent
+  }
+
+  class DonationPageContent <<Singleton>> {
+    - page_title : string
+    - categories : json
+    - payment_methods : json
+    --
+    + instance() : DonationPageContent
+  }
+}
+
+package "CMS Beranda" {
+
+  class HomeHero <<Singleton>>
+  class HomeAbout <<Singleton>>
+  class HomeOfficerRoster <<Singleton>>
+  class HomePageMedia <<Singleton>>
+  class HomeConstructionHighlight <<Singleton>>
+  class HomeDonationPitch <<Singleton>>
+
+  class HomeActivitySection <<Singleton>> {
+    + items() : HasMany
+  }
+  class HomeActivityItem
+
+  class HomeSupportSection <<Singleton>> {
+    + cards() : HasMany
+  }
+  class HomeSupportCard
+
+  class HomeEventSection <<Singleton>> {
+    + events() : HasMany
+  }
+  class HomeUpcomingEvent
+}
+
+User "1" --> "0..*" FcmToken : memiliki
+User "1" --> "0..*" PushNotification : membuat
+
+HomeActivitySection "1" *-- "0..*" HomeActivityItem : berisi
+HomeSupportSection "1" *-- "0..*" HomeSupportCard : berisi
+HomeEventSection "1" *-- "0..*" HomeUpcomingEvent : berisi
+
+@enduml

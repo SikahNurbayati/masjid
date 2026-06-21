@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\CmsStorage;
 use Illuminate\Database\Eloquent\Model;
 
 class ProfilePageContent extends Model
@@ -123,7 +124,7 @@ class ProfilePageContent extends Model
 
         return [
             'heroImage' => filled($this->hero_image)
-                ? HomePageContent::publicUrlForPath($this->hero_image)
+                ? CmsStorage::publicUrl($this->hero_image)
                 : asset('img/hero1.jpg'),
             'heroKicker' => $this->hero_kicker ?: $d['hero_kicker'],
             'mosqueName' => $this->mosque_name ?: $d['mosque_name'],

@@ -25,25 +25,26 @@
 				</div>
 			</div>
 
-			<div class="profile-grid">
-				<div class="profile-card reveal">
-					<div class="profile-card-title">{{ $historySummaryCardTitle ?? 'Ringkasan' }}</div>
-					<div class="text-sm text-muted" style="line-height:1.9">{!! nl2br(e($history ?? 'Teks panjang sejarah masjid...')) !!}</div>
-				</div>
-				<div class="profile-card profile-card--soft reveal" style="transition-delay:90ms">
-					<div class="profile-card-title">{{ $historyTimelineCardTitle ?? 'Perjalanan' }}</div>
-					<div class="timeline">
+			<div class="history-stack">
+				<article class="history-block history-block--summary reveal">
+					<div class="history-block-label">{{ $historySummaryCardTitle ?? 'Ringkasan' }}</div>
+					<div class="history-summary-text">{!! nl2br(e($history ?? 'Teks panjang sejarah masjid...')) !!}</div>
+				</article>
+
+				<article class="history-block history-block--timeline reveal" style="transition-delay:90ms">
+					<div class="history-block-label">{{ $historyTimelineCardTitle ?? 'Perjalanan' }}</div>
+					<div class="history-timeline">
 						@foreach(($historyTimeline ?? []) as $t)
-							<div class="timeline-item">
-								<div class="timeline-year">{{ $t['year'] ?? '' }}</div>
-								<div class="timeline-body">
-									<div class="timeline-title">{{ $t['title'] ?? '' }}</div>
-									<div class="timeline-desc">{{ $t['desc'] ?? '' }}</div>
+							<div class="history-timeline-item">
+								<div class="history-timeline-year">{{ $t['year'] ?? '' }}</div>
+								<div class="history-timeline-body">
+									<div class="history-timeline-title">{{ $t['title'] ?? '' }}</div>
+									<div class="history-timeline-desc">{{ $t['desc'] ?? '' }}</div>
 								</div>
 							</div>
 						@endforeach
 					</div>
-				</div>
+				</article>
 			</div>
 		</div>
 	</section>
@@ -173,6 +174,100 @@
 		.profile-subnote{ color:rgba(46,39,32,.78); max-width: 62ch; line-height:1.7; }
 
 		.profile-grid{ display:grid; grid-template-columns: 1.25fr .95fr; gap:1.25rem; align-items:start; }
+
+		.history-stack{
+			display:flex;
+			flex-direction:column;
+			gap:1.15rem;
+			max-width:820px;
+			margin:0 auto;
+		}
+		.history-block{
+			background:#fff;
+			border:1px solid rgba(172,148,84,.14);
+			border-radius:20px;
+			padding:1.35rem 1.35rem 1.25rem;
+			box-shadow:0 12px 32px rgba(17,24,39,.05);
+		}
+		.history-block-label{
+			font-size:.72rem;
+			letter-spacing:.16em;
+			text-transform:uppercase;
+			color:rgba(46,39,32,.58);
+			margin-bottom:.65rem;
+			font-weight:500;
+		}
+		.history-summary-text{
+			color:rgba(46,39,32,.78);
+			font-size:.92rem;
+			line-height:1.9;
+			margin:0;
+		}
+		.history-timeline{
+			display:flex;
+			flex-direction:column;
+			gap:0;
+			position:relative;
+			padding-left:.15rem;
+		}
+		.history-timeline::before{
+			content:"";
+			position:absolute;
+			left:.48rem;
+			top:.55rem;
+			bottom:.55rem;
+			width:2px;
+			background:linear-gradient(180deg, rgba(172,148,84,.55), rgba(172,148,84,.12));
+			border-radius:999px;
+		}
+		.history-timeline-item{
+			display:grid;
+			grid-template-columns:minmax(4.5rem, auto) 1fr;
+			gap:.85rem 1rem;
+			align-items:start;
+			padding:.85rem 0 .85rem 1.35rem;
+			position:relative;
+		}
+		.history-timeline-item::before{
+			content:"";
+			position:absolute;
+			left:.22rem;
+			top:1.15rem;
+			width:10px;
+			height:10px;
+			border-radius:999px;
+			background:var(--primary);
+			box-shadow:0 0 0 4px rgba(172,148,84,.14);
+		}
+		.history-timeline-item:not(:last-child){
+			border-bottom:1px solid rgba(17,24,39,.05);
+		}
+		.history-timeline-year{
+			font-weight:500;
+			color:var(--primary-dark);
+			background:rgba(172,148,84,.10);
+			border:1px solid rgba(172,148,84,.18);
+			border-radius:999px;
+			padding:.32rem .55rem;
+			text-align:center;
+			font-size:.78rem;
+			letter-spacing:.02em;
+			white-space:nowrap;
+		}
+		.history-timeline-title{
+			font-weight:500;
+			color:#2e2720;
+			margin-bottom:.2rem;
+			line-height:1.35;
+			font-size:.95rem;
+		}
+		.history-timeline-desc{
+			color:rgba(46,39,32,.72);
+			font-size:.86rem;
+			line-height:1.65;
+			margin:0;
+		}
+
 		.profile-card{
 			background:#fff;
 			border:1px solid rgba(17,24,39,.07);
@@ -198,12 +293,6 @@
 		.profile-card:hover{ transform: translateY(-1px); box-shadow: 0 16px 40px rgba(17,24,39,.08); }
 		.profile-card--soft{ background:#fff; border-color: rgba(172,148,84,.16); }
 		.profile-card-title{ font-weight:500; color:#2e2720; margin-bottom:.75rem; font-size:1.05rem; line-height:1.3; }
-
-		.timeline{ display:flex; flex-direction:column; gap:.9rem; }
-		.timeline-item{ display:grid; grid-template-columns: 86px 1fr; gap:.9rem; align-items:start; }
-		.timeline-year{ font-weight:500; color:var(--primary); background:rgba(172,148,84,.12); border:1px solid rgba(172,148,84,.18); border-radius:999px; padding:.35rem .6rem; text-align:center; font-size:.82rem; letter-spacing:.02em; }
-		.timeline-title{ font-weight:500; color:#2e2720; margin-bottom:.2rem; line-height:1.35; }
-		.timeline-desc{ color:rgba(46,39,32,.74); font-size:.86rem; line-height:1.65; }
 
 		.vm-card{
 			background:#fff;
@@ -259,11 +348,20 @@
 		.org-name{ font-weight:500; color:#2e2720; line-height:1.35; }
 
 		@media (max-width: 1000px){
-			.profile-grid{ grid-template-columns: 1fr; }
 			.org-grid{ grid-template-columns: repeat(2, 1fr); }
 		}
 		@media (max-width: 560px){
-			.timeline-item{ grid-template-columns: 72px 1fr; }
+			.history-stack{ gap:1rem; }
+			.history-block{ padding:1.1rem 1rem 1rem; border-radius:16px; }
+			.history-timeline-item{
+				grid-template-columns:1fr;
+				gap:.35rem;
+				padding-left:1.2rem;
+			}
+			.history-timeline-year{
+				justify-self:start;
+				width:fit-content;
+			}
 			.org-grid{ grid-template-columns: 1fr; }
 		}
 	</style>

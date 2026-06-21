@@ -14,9 +14,15 @@
 	<style>
 		*, *::before, *::after {box-sizing: border-box;}
         :root { --primary:#ac9454; --primary-dark:#8f7a43; --accent:#ac9454; --text:#111827; --muted:#6b7280; --bg:#ffffff; --bg-soft:#fafafa; }
-        html, body { margin:0; padding:0; font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; color:var(--text); background:var(--bg); }
+        html, body { margin:0; padding:0; font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; color:var(--text); background:var(--bg); overflow-x:clip; max-width:100%; }
         h1, h2, h3, .display, .brand { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; }
 		.container { width:100%; max-width:1200px; margin:0 auto; padding:0 3rem; }
+		@media (max-width: 1024px){
+			.container { padding:0 1.25rem; }
+		}
+		@media (max-width: 480px){
+			.container { padding:0 0.875rem; }
+		}
         .btn { display:inline-block; padding:.50rem 1rem; background:var(--primary); color:#fff; text-decoration:none; font-weight:400; transition:background .2s ease; font-size:0.8rem; border-radius:999px; }
 		.btn:hover { background:var(--primary-dark); color: #fff}
 		.btn-outline { background:transparent; border:2px solid var(--primary); color:var(--primary); border-radius:999px; }
@@ -187,6 +193,7 @@
 			backdrop-filter: none;
 			border-bottom:1px solid rgba(255,255,255,0);
 			transition: background 220ms ease, backdrop-filter 220ms ease, border-color 220ms ease;
+			overflow-x: clip;
 		}
 		.site-header.is-scrolled{
 			background: rgba(0,0,0,.26);
@@ -196,7 +203,7 @@
 		.site-header-inner{
 			display:flex;
 			flex-direction:column;
-			align-items:center;
+			align-items:stretch;
 			gap:.55rem;
 		}
 		.site-toprow{
@@ -212,15 +219,44 @@
 		}
 		.site-toprow a{ color: inherit; text-decoration:none; border-bottom:1px solid rgba(255,255,255,.18); }
 		.site-toprow a:hover{ color:#fff; border-bottom-color: rgba(255,255,255,.35); }
+		.site-toprow a.right{ white-space:nowrap; }
 		.site-toprow .spacer{ flex: 1 1 auto; }
-		.site-toprow .left, .site-toprow .right{ white-space:nowrap; }
+		.site-toprow-start{
+			display:flex;
+			align-items:center;
+			gap:.4rem;
+			min-width:0;
+			flex:1 1 auto;
+		}
+		.site-dates{
+			display:flex;
+			flex-direction:row;
+			flex-wrap:wrap;
+			align-items:center;
+			gap:.2rem .45rem;
+			min-width:0;
+		}
+		.site-date-line{
+			line-height:1.2;
+			white-space:nowrap;
+		}
+		.site-date-sep{
+			opacity:.55;
+		}
+		.site-date-hijri{
+			color:rgba(255,255,255,.72);
+			letter-spacing:.06em;
+			text-transform:none;
+		}
 		.site-toprow-actions{
 			display:flex;
 			align-items:center;
 			gap:.5rem;
 			flex-shrink:0;
+			flex-wrap:nowrap;
 		}
 		.site-admin-login{
+			position:relative;
 			font-size:.62rem;
 			letter-spacing:.14em;
 			text-transform:uppercase;
@@ -232,7 +268,37 @@
 			padding:.22rem .55rem;
 			line-height:1.2;
 			white-space:nowrap;
+			flex-shrink:0;
 			transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+		}
+		.site-admin-login::after{
+			content:attr(data-tooltip);
+			position:absolute;
+			top:calc(100% + .4rem);
+			right:0;
+			white-space:nowrap;
+			padding:.4rem .6rem;
+			border-radius:.45rem;
+			background:rgba(18,16,14,.94);
+			color:rgba(255,255,255,.92);
+			font-size:.62rem;
+			letter-spacing:.02em;
+			text-transform:none;
+			font-weight:400;
+			line-height:1.35;
+			opacity:0;
+			visibility:hidden;
+			transform:translateY(-3px);
+			transition:opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+			pointer-events:none;
+			z-index:90;
+			box-shadow:0 10px 28px rgba(0,0,0,.28);
+		}
+		.site-admin-login:hover::after,
+		.site-admin-login:focus-visible::after{
+			opacity:1;
+			visibility:visible;
+			transform:translateY(0);
 		}
 		.site-admin-login:hover{
 			color:#fff;
@@ -256,14 +322,26 @@
 			justify-content:center;
 			box-shadow: 0 10px 30px rgba(0,0,0,.28);
 			overflow:hidden;
+			flex-shrink:0;
 		}
-		.site-brand .logo img{ width:100%; height:100%; object-fit:cover; display:block; }
+		.site-brand .logo.has-image{
+			background:transparent;
+			box-shadow:none;
+			border-radius:0;
+		}
+		.site-brand .logo img{
+			width:100%;
+			height:100%;
+			object-fit:contain;
+			display:block;
+		}
 		.site-brand .brand-text{
 			font-family:'Cinzel', Georgia, serif;
 			letter-spacing:.12em;
 			text-transform:uppercase;
 			font-weight:500;
 			font-size:.95rem;
+			line-height:1.15;
 			white-space:nowrap;
 		}
 		.site-nav{
@@ -284,10 +362,130 @@
 		}
 		.site-nav a:hover{ color:#fff; }
 		.site-nav a.active{ color: rgba(172,148,84,.95); }
+		.site-mainbar{
+			width:100%;
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			position:relative;
+		}
+		.site-nav-toggle{
+			display:none;
+			align-items:center;
+			justify-content:center;
+			width:30px;
+			height:30px;
+			padding:0;
+			border:1px solid rgba(255,255,255,.24);
+			border-radius:8px;
+			background:rgba(0,0,0,.16);
+			cursor:pointer;
+			flex-shrink:0;
+			transition: background 160ms ease, border-color 160ms ease;
+		}
+		.site-nav-toggle:hover{
+			background:rgba(255,255,255,.10);
+			border-color:rgba(255,255,255,.42);
+		}
+		.site-nav-toggle-bar{
+			display:block;
+			width:14px;
+			height:1.5px;
+			margin:2px 0;
+			border-radius:999px;
+			background:#fff;
+			transition: transform 180ms ease, opacity 180ms ease;
+		}
+		.site-nav-toggle[aria-expanded="true"] .site-nav-toggle-bar:nth-child(1){
+			transform:translateY(5.5px) rotate(45deg);
+		}
+		.site-nav-toggle[aria-expanded="true"] .site-nav-toggle-bar:nth-child(2){
+			opacity:0;
+		}
+		.site-nav-toggle[aria-expanded="true"] .site-nav-toggle-bar:nth-child(3){
+			transform:translateY(-5.5px) rotate(-45deg);
+		}
 
-		@media (max-width: 900px){
-			.site-nav{ gap: .95rem; }
-			.site-nav a{ font-size:.74rem; }
+		@media (max-width: 1024px){
+			.site-nav-toggle{ display:inline-flex; flex-direction:column; }
+			.site-toprow .spacer{ display:none; }
+			.site-toprow-actions--with-admin{
+				flex-direction:column;
+				align-items:flex-end;
+				gap:.2rem;
+			}
+			.site-toprow-actions--with-admin .site-toprow a.right{
+				font-size:.6rem;
+			}
+			.site-dates{
+				flex-direction:column;
+				align-items:flex-start;
+				gap:.08rem;
+			}
+			.site-date-sep{ display:none; }
+			.site-date-line{
+				font-size:.62rem;
+				letter-spacing:.06em;
+				white-space:normal;
+			}
+			.site-date-hijri{ font-size:.58rem; }
+			.site-mainbar{
+				width:100%;
+				display:flex;
+				justify-content:center;
+				align-items:center;
+			}
+			.site-brand{ justify-content:center; }
+			.site-brand .brand-text{
+				font-size:clamp(.64rem, 2.2vw, .82rem);
+				letter-spacing:.06em;
+			}
+			.site-brand .logo.has-image{ width:34px; height:34px; }
+			.site-nav{
+				display:none;
+				width:100%;
+				flex-direction:column;
+				align-items:stretch;
+				gap:0;
+				padding:.35rem 0 .65rem;
+				border-top:1px solid rgba(255,255,255,.12);
+				background:transparent;
+			}
+			.site-nav.is-open{
+				display:flex;
+				background:#12100e;
+			}
+			.site-header.is-nav-open{
+				background:#12100e;
+				backdrop-filter:none;
+				-webkit-backdrop-filter:none;
+				border-bottom-color:rgba(255,255,255,.10);
+			}
+			.site-nav a{
+				font-size:.78rem;
+				letter-spacing:.12em;
+				padding:.7rem .15rem;
+				text-align:left;
+				border-bottom:1px solid rgba(255,255,255,.08);
+			}
+			.site-nav a:last-child{ border-bottom:0; }
+		}
+		@media (max-width: 600px){
+			.site-header{ padding:.85rem 0 .7rem; }
+			.site-toprow{ font-size:.64rem; letter-spacing:.08em; gap:.5rem; }
+			.site-admin-login{ font-size:.58rem; padding:.2rem .5rem; }
+			.site-brand .logo{ width:30px; height:30px; }
+			.site-brand .logo.has-image{ width:32px; height:32px; }
+		}
+		@media (max-width: 480px){
+			.site-header{ padding:.7rem 0 .6rem; }
+			.site-toprow-actions{ gap:.3rem; }
+			.site-toprow a.right{ font-size:.58rem; }
+			.site-brand{ gap:.3rem; }
+			.site-brand .brand-text{
+				font-size:clamp(.58rem, 2.6vw, .66rem);
+				letter-spacing:.04em;
+			}
 		}
 
 		/* (Front-end accordions removed; admin uses collapsible sections) */
@@ -297,29 +495,46 @@
 	<header class="site-header">
 		<div class="container site-header-inner">
 			<div class="site-toprow" aria-label="Info singkat">
-				<span class="left">{{ now()->translatedFormat('D, d M Y') }}</span>
+				<div class="site-toprow-start">
+					<button type="button" class="site-nav-toggle" aria-label="Buka menu" aria-expanded="false" aria-controls="site-primary-nav">
+						<span class="site-nav-toggle-bar"></span>
+						<span class="site-nav-toggle-bar"></span>
+						<span class="site-nav-toggle-bar"></span>
+					</button>
+					<div class="site-dates">
+						<span class="site-date-line">{{ $headerGregorianDate ?? now()->translatedFormat('D, d M Y') }}</span>
+						@if(filled($headerIslamicDate ?? null))
+							<span class="site-date-sep" aria-hidden="true">·</span>
+							<span class="site-date-line site-date-hijri">{{ $headerIslamicDate }}</span>
+						@endif
+					</div>
+				</div>
 				<span class="spacer" aria-hidden="true"></span>
-				<div class="site-toprow-actions">
+				<div class="site-toprow-actions{{ request()->routeIs('home') ? ' site-toprow-actions--with-admin' : '' }}">
 					@if(filled($phoneTop ?? null))
 						<a class="right" href="tel:{{ preg_replace('/\\s+/', '', (string) $phoneTop) }}">{{ $phoneTop }}</a>
 					@endif
 					@if(request()->routeIs('home'))
-						<a class="site-admin-login" href="{{ route('admin.sign-in') }}">Sign in</a>
+						<a
+							class="site-admin-login"
+							href="{{ route('admin.sign-in') }}"
+							data-tooltip="Hanya admin yang dapat mengakses"
+							aria-label="Sign in — hanya admin yang dapat mengakses"
+						>Sign in</a>
 					@endif
 				</div>
 			</div>
-			<a class="site-brand" href="{{ route('home') }}">
-				<span class="logo" aria-hidden="true">
-					@if(!empty($site?->logo_path))
-						<img src="{{ \App\Support\CmsStorage::publicUrl($site->logo_path) }}" alt="">
-					@endif
-				</span>
-				<span class="brand-text">
-					{{ $site?->brand_primary ?? 'Masjid' }}
-					{{ $site?->brand_secondary ?? 'Jami Arrahmah' }}
-				</span>
-			</a>
-			<nav class="site-nav" aria-label="Primary">
+			<div class="site-mainbar">
+				<a class="site-brand" href="{{ route('home') }}">
+					<span class="logo{{ !empty($site?->logo_path) ? ' has-image' : '' }}" aria-hidden="true">
+						@if(!empty($site?->logo_path))
+							<img src="{{ \App\Support\CmsStorage::publicUrl($site->logo_path) }}" alt="">
+						@endif
+					</span>
+					<span class="brand-text">{{ $site?->brand_primary ?? 'Masjid' }} {{ $site?->brand_secondary ?? 'Jami Arrahmah' }}</span>
+				</a>
+			</div>
+			<nav class="site-nav" id="site-primary-nav" aria-label="Primary">
 				@foreach(($site?->mainNavigationItems() ?? []) as $nav)
 					<a href="{{ $nav['url'] }}" class="{{ !empty($nav['active']) ? 'active' : '' }}">{{ $nav['label'] }}</a>
 				@endforeach
@@ -376,6 +591,34 @@
 			};
 			onScroll();
 			window.addEventListener('scroll', onScroll, { passive: true });
+		})();
+
+		(function(){
+			const header = document.querySelector('.site-header');
+			const toggle = document.querySelector('.site-nav-toggle');
+			const nav = document.getElementById('site-primary-nav');
+			if(!toggle || !nav) return;
+
+			const setOpen = (open) => {
+				nav.classList.toggle('is-open', open);
+				if(header) header.classList.toggle('is-nav-open', open);
+				toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+				toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+			};
+
+			toggle.addEventListener('click', function(){
+				setOpen(!nav.classList.contains('is-open'));
+			});
+
+			nav.querySelectorAll('a').forEach(function(link){
+				link.addEventListener('click', function(){
+					setOpen(false);
+				});
+			});
+
+			window.addEventListener('resize', function(){
+				if(window.innerWidth > 1024) setOpen(false);
+			});
 		})();
 	</script>
 </body>

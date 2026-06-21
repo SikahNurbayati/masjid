@@ -54,7 +54,13 @@
 	}
 	.page-hero-breadcrumb a:hover{ color:#fff; border-bottom-color: rgba(255,255,255,.55); }
 	@media (max-width: 700px){
-		.page-hero{ min-height: 40vh; padding: 6.0rem 0 2.85rem; }
+		.page-hero{ min-height: 42vh; padding: 7.25rem 0 2.75rem; }
+		.page-hero-title{ font-size: clamp(1.65rem, 7.5vw, 2.35rem); }
+	}
+	@media (max-width: 480px){
+		.page-hero{ min-height: 40vh; padding: 8.75rem 0 2.5rem; }
+		.page-hero-title{ font-size: clamp(1.45rem, 6.8vw, 2rem); line-height:1.15; }
+		.page-hero-breadcrumb{ font-size:.82rem; }
 	}
 </style>
 

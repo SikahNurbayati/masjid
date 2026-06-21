@@ -145,12 +145,131 @@
 		}
 
 		@media (max-width: 700px){
-			.hero-ref-content{ padding-top: 5.2rem; }
+			.hero-ref-content{ padding-top: 6.75rem; }
 			.hero-ref-sub{ font-size: .92rem; }
 			.hero-ref-quote-ar{ font-size: 1.0rem; }
 		}
+		@media (max-width: 480px){
+			.hero-ref-content{ padding-top: 8.25rem; }
+			.hero-ref-welcome{ font-size:.7rem; letter-spacing:.2em; }
+			.hero-ref-quote-text{ font-size: clamp(1.35rem, 6.5vw, 2rem); }
+		}
 	</style>
 
+	<!-- Jadwal salat ringkas (antara hero & tentang) -->
+	<style>
+		.home-about-wrap{
+			background:#fff7e6;
+			position:relative;
+			padding-top:3.5rem;
+		}
+		.prayer-strip-seam{
+			position:relative;
+			z-index:6;
+			height:0;
+			margin:0;
+		}
+		.prayer-strip-bridge{
+			position:absolute;
+			top:0;
+			left:0;
+			right:0;
+			transform:translateY(-58%);
+			margin:0;
+		}
+		.prayer-strip-card{
+			background:#fff;
+			border:1px solid rgba(172,148,84,.22);
+			border-radius:14px;
+			box-shadow:0 14px 38px rgba(17,24,39,.10);
+			padding:.55rem .7rem;
+			overflow-x:auto;
+			-webkit-overflow-scrolling:touch;
+			scrollbar-width:none;
+		}
+		.prayer-strip-card::-webkit-scrollbar{ display:none; }
+		.prayer-strip-items{
+			display:flex;
+			align-items:stretch;
+			justify-content:space-between;
+			gap:.25rem;
+			min-width:100%;
+		}
+		.prayer-strip-item{
+			flex:1 1 0;
+			min-width:4.25rem;
+			text-align:center;
+			padding:.42rem .3rem;
+			border-radius:10px;
+			border:1px solid transparent;
+			transition:background 160ms ease, border-color 160ms ease, opacity 160ms ease;
+		}
+		.prayer-strip-item.is-next{
+			background:rgba(172,148,84,.12);
+			border-color:rgba(172,148,84,.24);
+		}
+		.prayer-strip-item.is-passed{ opacity:.52; }
+		.prayer-strip-label{
+			font-size:.62rem;
+			letter-spacing:.1em;
+			text-transform:uppercase;
+			color:rgba(46,39,32,.58);
+			margin-bottom:.18rem;
+			line-height:1.2;
+		}
+		.prayer-strip-time{
+			font-size:.9rem;
+			font-weight:600;
+			font-variant-numeric:tabular-nums;
+			color:#2e2720;
+			line-height:1.15;
+		}
+		.prayer-strip-fallback{
+			margin:0;
+			padding:.65rem 1rem;
+			text-align:center;
+			font-size:.82rem;
+			color:rgba(46,39,32,.62);
+			background:#fff;
+			border:1px solid rgba(172,148,84,.18);
+			border-radius:14px;
+			box-shadow:0 10px 28px rgba(17,24,39,.06);
+		}
+		@media (max-width: 520px){
+			.home-about-wrap{ padding-top:3rem; }
+			.prayer-strip-card{ padding:.5rem .45rem; }
+			.prayer-strip-items{
+				justify-content:flex-start;
+				width:max-content;
+				min-width:100%;
+			}
+			.prayer-strip-item{ min-width:3.65rem; padding:.38rem .22rem; }
+			.prayer-strip-label{ font-size:.58rem; }
+			.prayer-strip-time{ font-size:.84rem; }
+		}
+	</style>
+
+	<div class="prayer-strip-seam" id="section-prayer" data-prayer-endpoint="{{ route('api.prayer-times') }}">
+		<div class="prayer-strip-bridge">
+			<div class="container">
+				<div class="prayer-strip-card" id="prayer-strip-card" @if(empty($prayerTimes)) hidden @endif>
+					<div class="prayer-strip-items" id="prayer-rows">
+						@foreach(($prayerTimes['items'] ?? []) as $row)
+							@if(! in_array($row['key'] ?? '', ['sunrise', 'terbit'], true))
+								<div class="prayer-strip-item" data-prayer-iso="{{ $row['iso'] }}" data-prayer-label="{{ $row['label'] }}">
+									<div class="prayer-strip-label">{{ $row['label'] }}</div>
+									<div class="prayer-strip-time">{{ $row['time'] }}</div>
+								</div>
+							@endif
+						@endforeach
+					</div>
+				</div>
+				<p class="prayer-strip-fallback" id="prayer-fallback-msg" @if(!empty($prayerTimes)) hidden @endif>Memuat jadwal salat…</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="home-about-wrap">
     <!-- About Mosque (cream background, 2 columns: text | photo slider) -->
     <section class="section about2">
         <div class="about2-ornament" aria-hidden="true"></div>
@@ -187,12 +306,14 @@
             })();
         </script>
     </section>
+	</div>
 
 	<style>
 		.about2{
 			position:relative;
-			background: #fff7e6;
+			background:transparent;
 			overflow:hidden;
+			padding-top:.5rem;
 		}
 		.about2-ornament{
 			position:absolute;
@@ -246,16 +367,16 @@
 			aspect-ratio: 16 / 11;
 			border-radius:16px;
 			overflow:hidden;
-			background:#111;
-			border:1px solid rgba(17,24,39,.10);
-			box-shadow: 0 18px 50px rgba(17,24,39,.12);
+			background:transparent;
+			border:0;
+			box-shadow: 0 18px 50px rgba(17,24,39,.10);
 		}
 		.about2-frame img{
 			width:100%;
 			height:100%;
 			object-fit:cover;
 			display:block;
-			transform: scale(1.02);
+			transform: scale(1);
 			transition: transform 480ms ease;
 		}
 		.about2-frame:hover img{ transform: scale(1.06); }
@@ -383,7 +504,7 @@
 				@foreach(($activities ?? []) as $act)
 					<a href="{{ $act['link'] ?? route('activities') }}" class="ha2-card reveal-on-scroll" aria-label="{{ $act['title'] }}">
 						<div class="ha2-media">
-							<img src="{{ $act['image'] }}" alt="{{ $act['title'] }}">
+							<img src="{{ $act['image'] }}" alt="{{ $act['title'] }}" loading="lazy" decoding="async">
 						</div>
 						<div class="ha2-body">
 							@if(!empty($act['typeLabel']))
@@ -650,7 +771,6 @@
 		.ha2-card:hover .ha2-arrow{ transform: translateX(2px); background: rgba(172,148,84,.18); }
 
 		@media (max-width: 1000px){
-			.container{ padding:0 1.5rem; }
 			.ha2-grid{ grid-template-columns: repeat(2, 1fr); }
 		}
 		@media (max-width: 700px){
@@ -954,86 +1074,20 @@
 		.media-frame > video{
 			position:absolute; top:0; left:0; width:100%; height:100%; border:0;
 		}
-
-		/* Jadwal salat (API + realtime di browser) */
-		.prayer2{
-			background: linear-gradient(165deg, #fbf3e1 0%, #fff 42%, #fffcf6 100%);
-			border-top:1px solid rgba(17,24,39,.06);
+		.media-frame.is-lazy-pending{
+			background: linear-gradient(135deg, #1a2230 0%, #0f172a 100%);
 		}
-		.prayer2-inner{
-			display:grid;
-			grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
-			gap:2rem;
-			align-items:stretch;
-			max-width: 1100px;
-			margin:0 auto;
-		}
-		.prayer2-hero{
-			padding: .25rem .5rem 0 0;
-		}
-		.prayer2-kicker{
-			font-size:.72rem;
-			letter-spacing:.22em;
-			text-transform:uppercase;
-			color:rgba(46,39,32,.62);
-			margin-bottom:.55rem;
-		}
-		.prayer2-title{
-			font-family:'Cinzel', Georgia, serif;
-			font-weight:500;
-			letter-spacing:.04em;
-			text-transform:uppercase;
-			color:#2e2720;
-			font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-			line-height:1.2;
-			margin:0 0 .65rem;
-		}
-		.prayer2-sub{ color:rgba(46,39,32,.72); font-size:.9rem; line-height:1.65; margin:0 0 1rem; max-width: 36ch; }
-		.prayer2-next{
-			background: rgba(172,148,84,.12);
-			border:1px solid rgba(172,148,84,.22);
-			border-radius:16px;
-			padding:1rem 1.1rem;
-		}
-		.prayer2-next-k{ font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:rgba(46,39,32,.58); margin-bottom:.35rem; }
-		.prayer2-next-name{ font-size:1.15rem; font-weight:500; color:#2e2720; margin-bottom:.2rem; }
-		.prayer2-next-time{ font-size:1.45rem; font-variant-numeric: tabular-nums; color: var(--primary-dark); font-weight:500; letter-spacing:.02em; }
-		.prayer2-next-count{ font-size:.82rem; color:rgba(46,39,32,.68); margin-top:.45rem; }
-		.prayer2-board{
-			background:#fff;
-			border-radius:22px;
-			border:1px solid rgba(17,24,39,.08);
-			box-shadow: 0 16px 44px rgba(17,24,39,.08);
-			padding:1.25rem 1.2rem 1.15rem;
-		}
-		.prayer2-board-head{
-			display:flex; align-items:baseline; justify-content:space-between; gap:1rem;
-			margin-bottom:1rem;
-			padding-bottom:.85rem;
-			border-bottom:1px solid rgba(17,24,39,.06);
-		}
-		.prayer2-board-date{ font-size:.78rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(46,39,32,.55); }
-		.prayer2-board-live{ font-size:.8rem; font-variant-numeric: tabular-nums; color: var(--primary); font-weight:500; }
-		.prayer2-rows{ display:flex; flex-direction:column; gap:.45rem; }
-		.prayer2-row{
-			display:grid;
-			grid-template-columns: 1fr auto;
-			gap:.75rem;
+		.media-frame.is-lazy-pending::after{
+			content:"Memuat…";
+			position:absolute;
+			inset:0;
+			display:flex;
 			align-items:center;
-			padding:.55rem .65rem;
-			border-radius:12px;
-			border:1px solid transparent;
-			transition: background 160ms ease, border-color 160ms ease;
-		}
-		.prayer2-row.is-next{ background: rgba(172,148,84,.10); border-color: rgba(172,148,84,.22); }
-		.prayer2-row.is-passed{ opacity:.55; }
-		.prayer2-label{ font-weight:500; color:#2e2720; font-size:.88rem; }
-		.prayer2-hour{ font-variant-numeric: tabular-nums; font-weight:500; color:rgba(46,39,32,.88); font-size:.92rem; }
-		.prayer2-fallback{
-			color:rgba(46,39,32,.68);
-			font-size:.9rem;
-			line-height:1.65;
-			padding:1rem 0;
+			justify-content:center;
+			color:rgba(255,255,255,.72);
+			font-size:.82rem;
+			letter-spacing:.08em;
+			text-transform:uppercase;
 		}
 
 		/* Donasi: progres pembangunan + ajakan — dua kolom */
@@ -1066,7 +1120,6 @@
 		/* legacy events-grid removed */
 		@media (max-width: 900px){
 			.home-media-grid{ grid-template-columns: 1fr; }
-			.prayer2-inner{ grid-template-columns: 1fr; }
 			.home-donate-row{ grid-template-columns: 1fr; }
 		}
 	</style>
@@ -1132,7 +1185,7 @@
 					@foreach(($supportCards ?? []) as $card)
 						<div class="support2-card">
 							<div class="support2-card-media">
-								<img src="{{ $card['image'] ?? asset('img/kegiatan2.jpg') }}" alt="{{ $card['title'] ?? 'Donasi' }}">
+								<img src="{{ $card['image'] ?? asset('img/kegiatan2.jpg') }}" alt="{{ $card['title'] ?? 'Donasi' }}" loading="lazy" decoding="async">
 							</div>
 							<div class="support2-card-body">
 								<div class="support2-card-title">{{ $card['title'] ?? 'Donate' }}</div>
@@ -1177,44 +1230,6 @@
 			</div>
 			<div class="upcoming2-right reveal-on-scroll" style="transition-delay:90ms">
 				<div class="upcoming2-image" style="background-image:url('{{ $eventsImageUrl ?? asset('img/hero1.jpg') }}')"></div>
-			</div>
-		</div>
-	</section>
-
-	<!-- Jadwal salat (data dari API, hitung mundur realtime di browser) -->
-	<section class="section prayer2" id="section-prayer" data-prayer-endpoint="{{ route('api.prayer-times') }}">
-		<div class="container">
-			<div class="prayer2-inner">
-				<div class="prayer2-hero reveal-on-scroll">
-					<div class="prayer2-kicker">Waktu ibadah</div>
-					<h2 class="prayer2-title">Jadwal salat hari ini</h2>
-					<p class="prayer2-sub">Waktu terus berjalan, namun panggilan-Nya selalu menanti. Mari segerakan salat saat azan berkumandang dan raih rida Allah SWT bersama-sama.</p>
-					<div class="prayer2-next" id="prayer-next-panel" @if(empty($prayerTimes)) style="display:none" @endif>
-						<div class="prayer2-next-k">Menuju</div>
-						<div class="prayer2-next-name" id="prayer-next-label">—</div>
-						<div class="prayer2-next-time" id="prayer-next-clock">—:—</div>
-						<div class="prayer2-next-count" id="prayer-next-eta">—</div>
-					</div>
-					@if(empty($prayerTimes))
-						<p class="prayer2-fallback" id="prayer-fallback-msg">
-							Memuat jadwal… Jika lama kosong, pastikan URL peta berisi koordinat (q=… / @lat,lng) atau isi lintang &amp; bujur di Konten manajemen → Header &amp; navigasi (URL embed di Beranda juga dipakai).
-						</p>
-					@endif
-				</div>
-				<div class="prayer2-board reveal-on-scroll" style="transition-delay:80ms" id="prayer-board" @if(empty($prayerTimes)) hidden @endif>
-					<div class="prayer2-board-head">
-						<div class="prayer2-board-date" id="prayer-board-date">{{ $prayerTimes['date'] ?? '' }}</div>
-						<div class="prayer2-board-live" id="prayer-live-clock">--:--:--</div>
-					</div>
-					<div class="prayer2-rows" id="prayer-rows">
-						@foreach(($prayerTimes['items'] ?? []) as $row)
-							<div class="prayer2-row" data-prayer-iso="{{ $row['iso'] }}" data-prayer-label="{{ $row['label'] }}">
-								<span class="prayer2-label">{{ $row['label'] }}</span>
-								<span class="prayer2-hour">{{ $row['time'] }}</span>
-							</div>
-						@endforeach
-					</div>
-				</div>
 			</div>
 		</div>
 	</section>
@@ -1264,21 +1279,19 @@
 			<div class="home-media-grid">
 				<div class="media-card">
 					<h3 class="media-card-title">{{ $videoSectionTitle ?? 'Video' }}</h3>
-					<div class="media-frame">
-						@if(!empty($videoEmbedHtml))
-							{!! $videoEmbedHtml !!}
-						@elseif(!empty($videoFileUrl))
+					@if(!empty($videoEmbedHtml))
+						<div class="media-frame">{!! $videoEmbedHtml !!}</div>
+					@elseif(!empty($videoFileUrl))
+						<div class="media-frame">
 							<video src="{{ $videoFileUrl }}" controls playsinline preload="metadata" title="Video masjid"></video>
-						@else
-							<iframe src="{{ $videoUrl ?? 'https://www.youtube.com/embed/dQw4w9WgXcQ' }}" title="Video masjid" allowfullscreen></iframe>
-						@endif
-					</div>
+						</div>
+					@else
+						<div class="media-frame is-lazy-pending" data-lazy-embed="{{ $videoUrl ?? 'https://www.youtube.com/embed/dQw4w9WgXcQ' }}" data-embed-title="Video masjid"></div>
+					@endif
 				</div>
 				<div class="media-card">
 					<h3 class="media-card-title">{{ $mapSectionTitle ?? 'Lokasi masjid' }}</h3>
-					<div class="media-frame" style="background:#e8eef5;">
-						<iframe src="{{ $mapUrl ?? 'https://maps.google.com/maps?q=-6.200000,106.816666&z=15&output=embed' }}" loading="lazy" title="Peta lokasi masjid"></iframe>
-					</div>
+					<div class="media-frame is-lazy-pending" style="background:#e8eef5;" data-lazy-embed="{{ $mapUrl ?? 'https://maps.google.com/maps?q=-6.200000,106.816666&z=15&output=embed' }}" data-embed-title="Peta lokasi masjid"></div>
 				</div>
 			</div>
 		</div>
@@ -1292,45 +1305,34 @@
 			const endpoint = section.dataset.prayerEndpoint || '';
 			let payload = @json($prayerTimes ?? null);
 
-			function fmtEta(ms){
-				if (ms <= 0) return 'Waktunya telah tiba';
-				const s = Math.floor(ms / 1000);
-				const h = Math.floor(s / 3600);
-				const m = Math.floor((s % 3600) / 60);
-				const sec = s % 60;
-				if (h > 0) return h + ' jam ' + m + ' mnt lagi';
-				if (m > 0) return m + ' menit ' + sec + ' dtk lagi';
-				return sec + ' detik lagi';
-			}
+			const skipKeys = { sunrise: true, terbit: true };
 
 			function renderRows(items){
 				const wrap = document.getElementById('prayer-rows');
 				if (!wrap) return;
 				wrap.innerHTML = '';
 				items.forEach(function(it){
-					const row = document.createElement('div');
-					row.className = 'prayer2-row';
-					row.dataset.prayerIso = it.iso;
-					row.dataset.prayerLabel = it.label;
-					row.innerHTML = '<span class="prayer2-label"></span><span class="prayer2-hour"></span>';
-					row.querySelector('.prayer2-label').textContent = it.label;
-					row.querySelector('.prayer2-hour').textContent = it.time;
-					wrap.appendChild(row);
+					if (skipKeys[it.key]) return;
+					const cell = document.createElement('div');
+					cell.className = 'prayer-strip-item';
+					cell.dataset.prayerIso = it.iso;
+					cell.dataset.prayerLabel = it.label;
+					cell.innerHTML = '<div class="prayer-strip-label"></div><div class="prayer-strip-time"></div>';
+					cell.querySelector('.prayer-strip-label').textContent = it.label;
+					cell.querySelector('.prayer-strip-time').textContent = it.time;
+					wrap.appendChild(cell);
 				});
 			}
 
 			function applyPayload(p){
 				if (!p || !p.items || !p.items.length) return false;
 				payload = p;
-				const board = document.getElementById('prayer-board');
+				const card = document.getElementById('prayer-strip-card');
 				const fb = document.getElementById('prayer-fallback-msg');
-				const nextPanel = document.getElementById('prayer-next-panel');
-				const dateEl = document.getElementById('prayer-board-date');
-				if (dateEl) dateEl.textContent = p.date || '';
-				if (board) board.hidden = false;
-				if (fb) fb.style.display = 'none';
-				if (nextPanel) nextPanel.style.display = '';
+				if (card) card.hidden = false;
+				if (fb) fb.hidden = true;
 				renderRows(p.items);
+				tick();
 				return true;
 			}
 
@@ -1354,42 +1356,30 @@
 			if (!payload) tryFetch();
 
 			function tick(){
-				const live = document.getElementById('prayer-live-clock');
-				if (live) {
-					live.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false, timeZone: 'Asia/Jakarta' });
-				}
 				if (!payload || !payload.items || !payload.items.length) return;
 
 				const now = Date.now();
-				const items = payload.items.map(function(it){
-					return { label: it.label, time: it.time, iso: it.iso, t: new Date(it.iso).getTime() };
-				}).filter(function(it){ return !isNaN(it.t); });
+				const items = payload.items
+					.filter(function(it){ return !skipKeys[it.key]; })
+					.map(function(it){
+						return { label: it.label, time: it.time, iso: it.iso, t: new Date(it.iso).getTime() };
+					})
+					.filter(function(it){ return !isNaN(it.t); });
 
-				const rows = document.querySelectorAll('#prayer-rows .prayer2-row');
+				const cells = document.querySelectorAll('#prayer-rows .prayer-strip-item');
 				items.forEach(function(it){
 					const passed = it.t <= now;
-					const row = Array.from(rows).find(function(r){ return r.dataset.prayerIso === it.iso; });
-					if (row) {
-						row.classList.toggle('is-passed', passed);
-						row.classList.remove('is-next');
+					const cell = Array.from(cells).find(function(c){ return c.dataset.prayerIso === it.iso; });
+					if (cell) {
+						cell.classList.toggle('is-passed', passed);
+						cell.classList.remove('is-next');
 					}
 				});
 
 				const next = items.find(function(it){ return it.t > now; });
-				const nl = document.getElementById('prayer-next-label');
-				const nc = document.getElementById('prayer-next-clock');
-				const ne = document.getElementById('prayer-next-eta');
-
 				if (next) {
-					if (nl) nl.textContent = next.label;
-					if (nc) nc.textContent = next.time;
-					if (ne) ne.textContent = fmtEta(next.t - now);
-					const row = Array.from(rows).find(function(r){ return r.dataset.prayerIso === next.iso; });
-					if (row) row.classList.add('is-next');
-				} else {
-					if (nl) nl.textContent = 'Selesai untuk hari ini';
-					if (nc) nc.textContent = '—';
-					if (ne) ne.textContent = 'Semoga ibadah kita diterima';
+					const cell = Array.from(cells).find(function(c){ return c.dataset.prayerIso === next.iso; });
+					if (cell) cell.classList.add('is-next');
 				}
 			}
 
@@ -1400,6 +1390,41 @@
 				if (document.visibilityState === 'visible') tryFetch();
 			});
 			setInterval(tryFetch, 30 * 60 * 1000);
+		})();
+	</script>
+
+	<script>
+		(function(){
+			function mountEmbed(el){
+				var src = el.getAttribute('data-lazy-embed');
+				if (!src || el.dataset.embedLoaded === '1') return;
+				el.dataset.embedLoaded = '1';
+				el.classList.remove('is-lazy-pending');
+				var iframe = document.createElement('iframe');
+				iframe.src = src;
+				iframe.title = el.getAttribute('data-embed-title') || '';
+				iframe.loading = 'lazy';
+				iframe.setAttribute('allowfullscreen', '');
+				el.appendChild(iframe);
+			}
+
+			var nodes = document.querySelectorAll('[data-lazy-embed]');
+			if (!nodes.length) return;
+
+			if (!('IntersectionObserver' in window)) {
+				nodes.forEach(mountEmbed);
+				return;
+			}
+
+			var observer = new IntersectionObserver(function(entries){
+				entries.forEach(function(entry){
+					if (!entry.isIntersecting) return;
+					mountEmbed(entry.target);
+					observer.unobserve(entry.target);
+				});
+			}, { rootMargin: '240px 0px' });
+
+			nodes.forEach(function(el){ observer.observe(el); });
 		})();
 	</script>
 @endsection

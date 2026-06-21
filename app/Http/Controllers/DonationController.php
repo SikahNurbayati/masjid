@@ -3,24 +3,24 @@
 namespace App\Http\Controllers;
 
 use App\Models\Donation;
+use App\Models\DonationPageContent;
 use App\Support\CmsImageUploadDefaults;
 use App\Support\DonationTotals;
 use App\Support\Rupiah;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DonationController extends Controller
 {
     public function index(): View
     {
-        return view('donation', [
-            'progress' => DonationTotals::progressByCategory(),
-            'paymentMethods' => [
-                ['key' => 'bsi', 'label' => 'BSI - 123456789', 'account' => 'a.n. DKM Masjid'],
-                ['key' => 'bca', 'label' => 'BCA - 987654321', 'account' => 'a.n. DKM Masjid'],
-                ['key' => 'qris', 'label' => 'QRIS', 'account' => 'Scan QR di papan informasi'],
-            ],
-        ]);
+        $content = DonationPageContent::instance();
+
+        return view('donation', array_merge(
+            $content->toPublicViewArray(),
+            ['progress' => DonationTotals::progressByCategory()],
+        ));
     }
 
     /**
@@ -29,11 +29,15 @@ class DonationController extends Controller
      */
     public function store(Request $request)
     {
+        $content = DonationPageContent::instance();
+        $categoryKeys = collect($content->resolvedCategories())->pluck('key')->all();
+        $paymentKeys = collect($content->resolvedPaymentMethods())->pluck('key')->all();
+
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:500'],
-            'category' => ['required', 'in:infaq,construction,orphans'],
+            'category' => ['required', Rule::in($categoryKeys)],
             'amount' => [
                 'required',
                 'string',
@@ -44,7 +48,7 @@ class DonationController extends Controller
                     }
                 },
             ],
-            'payment_method' => ['required', 'string', 'max:100', 'in:bsi,bca,qris,transfer,cash'],
+            'payment_method' => ['required', 'string', 'max:100', Rule::in($paymentKeys)],
             'receipt' => ['nullable', 'file', 'max:'.CmsImageUploadDefaults::IMAGE_MAX_KB_DEFAULT, 'mimes:jpg,jpeg,png,pdf'],
         ]);
 

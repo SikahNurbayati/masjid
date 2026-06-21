@@ -1,50 +1,45 @@
-@php($title = 'Donation')
+@php($title = $pageTitle ?? 'Donasi')
 @extends('layouts.app')
 
 @section('content')
 	@include('partials.page-hero', [
-		'pageTitle' => 'Donation',
-		'crumbCurrent' => 'Donation',
+		'pageTitle' => $pageTitle ?? 'Donasi',
+		'crumbCurrent' => $pageTitle ?? 'Donasi',
 	])
-	@php($cats = [
-		['key' => 'infaq', 'title' => 'Infaq', 'desc' => 'Dukungan operasional masjid dan layanan jamaah.'],
-		['key' => 'construction', 'title' => 'Pembangunan', 'desc' => 'Perbaikan & pengembangan fasilitas masjid.'],
-		['key' => 'orphans', 'title' => 'Sedekah Yatim', 'desc' => 'Program santunan dan pembinaan anak yatim.'],
-	])
+	@php($cats = $categories ?? [])
 	<section class="don2-page">
 		<div class="container">
 			@if(session('status'))
 				<div class="don2-alert" role="alert">{{ session('status') }}</div>
 			@endif
 
-			<div class="don2-split">
-				<div class="don2-left">
+			<div class="don2-stack">
+				<div class="don2-intro">
 					<div class="don2-art" aria-hidden="true"></div>
-					<div class="don2-left-inner">
-						<div class="don2-kicker">About Our Donation</div>
-						<h1 class="don2-title">Mari Berbagi untuk Kemaslahatan</h1>
+					<div class="don2-intro-inner">
+						<div class="don2-kicker">{{ $introKicker ?? 'About Our Donation' }}</div>
+						<h1 class="don2-title">{{ $introTitle ?? 'Mari Berbagi untuk Kemaslahatan' }}</h1>
 						<p class="don2-lead">
-							Donasi Anda membantu operasional masjid, pembangunan fasilitas, dan program sosial.
-							Kami berkomitmen untuk pencatatan yang rapi dan transparan.
+							{{ $introLead ?? 'Donasi Anda membantu operasional masjid, pembangunan fasilitas, dan program sosial. Kami berkomitmen untuk pencatatan yang rapi dan transparan.' }}
 						</p>
 						<div class="don2-mini">
 							<div class="don2-mini-item">
-								<div class="don2-mini-k">Pembayaran</div>
-								<div class="don2-mini-v">Transfer bank / QRIS</div>
+								<div class="don2-mini-k">{{ $introMiniPaymentLabel ?? 'Pembayaran' }}</div>
+								<div class="don2-mini-v">{{ $introMiniPaymentValue ?? 'Transfer bank / QRIS' }}</div>
 							</div>
 							<div class="don2-mini-item">
-								<div class="don2-mini-k">Konfirmasi</div>
-								<div class="don2-mini-v">Upload bukti transfer</div>
+								<div class="don2-mini-k">{{ $introMiniConfirmLabel ?? 'Konfirmasi' }}</div>
+								<div class="don2-mini-v">{{ $introMiniConfirmValue ?? 'Upload bukti transfer' }}</div>
 							</div>
 						</div>
 					</div>
 				</div>
 
-				<div class="don2-right">
+				<div class="don2-main">
 					<div class="don2-panel">
 						<div class="don2-panel-head">
-							<div class="don2-panel-kicker">Donation Form</div>
-							<div class="don2-panel-title">Form Donasi</div>
+							<div class="don2-panel-kicker">{{ $formKicker ?? 'Donation Form' }}</div>
+							<div class="don2-panel-title">{{ $formTitle ?? 'Form Donasi' }}</div>
 						</div>
 
 						<div class="don2-cats">
@@ -92,9 +87,10 @@
 								<div class="don2-field">
 									<label>Kategori</label>
 									<select name="category" id="donation-category">
-										<option value="infaq" {{ old('category')==='infaq'?'selected':'' }}>Infaq</option>
-										<option value="construction" {{ old('category')==='construction'?'selected':'' }}>Pembangunan</option>
-										<option value="orphans" {{ old('category')==='orphans'?'selected':'' }}>Sedekah Yatim</option>
+										@foreach($cats as $cat)
+											@php($catKey = $cat['key'] ?? '')
+											<option value="{{ $catKey }}" @selected(old('category', $cats[0]['key'] ?? '') === $catKey)>{{ $cat['title'] ?? $catKey }}</option>
+										@endforeach
 									</select>
 									@error('category')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
@@ -108,8 +104,12 @@
 									@error('payment_method')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 								<div class="don2-field don2-field--full">
-									<label>Bukti Transfer</label>
-									<input type="file" name="receipt">
+									<label for="donation-receipt">Bukti Transfer</label>
+									<label class="don2-file" for="donation-receipt">
+										<span class="don2-file-btn">Pilih berkas</span>
+										<span class="don2-file-name" id="donation-receipt-name">Belum ada file dipilih</span>
+										<input type="file" name="receipt" id="donation-receipt" class="don2-file-input" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+									</label>
 									@error('receipt')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 							</div>
@@ -121,8 +121,8 @@
 
 						<div class="don2-pay">
 							<div class="don2-pay-head">
-								<div class="don2-pay-kicker">Payment</div>
-								<div class="don2-pay-title">Metode Pembayaran</div>
+								<div class="don2-pay-kicker">{{ $paymentSectionKicker ?? 'Payment' }}</div>
+								<div class="don2-pay-title">{{ $paymentSectionTitle ?? 'Metode Pembayaran' }}</div>
 							</div>
 							<div class="don2-pay-list">
 								@foreach(($paymentMethods ?? []) as $pm)
@@ -143,7 +143,11 @@
 	</section>
 
 	<style>
-		.don2-page{ background:#fbf3e1; padding: 3.25rem 0; }
+		.don2-page{
+			background:#fbf3e1;
+			padding:3.25rem 0;
+			overflow-x:clip;
+		}
 		.don2-alert{
 			margin-bottom:1.25rem;
 			background:#f0fdf4;
@@ -153,97 +157,104 @@
 			padding:.85rem 1rem;
 		}
 
-		.don2-split{
-			display:grid;
-			grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
-			gap:2.25rem;
-			align-items:start;
+		.don2-stack{
+			display:flex;
+			flex-direction:column;
+			gap:1.35rem;
+			max-width:760px;
+			width:100%;
+			margin:0 auto;
+			min-width:0;
 		}
-		.don2-left{
+		.don2-intro{
 			position:relative;
-			background:#fbf3e1;
-			border-radius:18px;
-			padding: 3rem 2.5rem;
-			min-height: 520px;
+			text-align:center;
+			padding:.25rem 0 .35rem;
 			overflow:hidden;
 		}
 		.don2-art{
 			position:absolute;
-			left:-80px;
+			left:50%;
 			top:50%;
-			transform: translateY(-50%);
-			width:420px;
-			height:420px;
+			transform: translate(-50%, -50%);
+			width:min(360px, 90vw);
+			height:min(360px, 90vw);
 			background:
-				radial-gradient(circle at 50% 50%, rgba(172,148,84,.16), rgba(172,148,84,0) 60%),
-				radial-gradient(circle at 52% 48%, rgba(172,148,84,.10), rgba(172,148,84,0) 62%);
+				radial-gradient(circle at 50% 50%, rgba(172,148,84,.14), rgba(172,148,84,0) 60%),
+				radial-gradient(circle at 52% 48%, rgba(172,148,84,.08), rgba(172,148,84,0) 62%);
 			filter: blur(.2px);
-			opacity:.9;
+			opacity:.75;
 			pointer-events:none;
 		}
-		.don2-left-inner{ position:relative; max-width: 520px; }
+		.don2-intro-inner{ position:relative; max-width:640px; margin:0 auto; }
 		.don2-kicker{
-			font-size:.78rem;
-			letter-spacing:.16em;
+			font-size:.72rem;
+			letter-spacing:.14em;
 			text-transform:uppercase;
 			color:rgba(46,39,32,.65);
-			margin-bottom:.9rem;
+			margin-bottom:.55rem;
 		}
 		.don2-title{
-			margin:0 0 1rem;
+			margin:0 0 .75rem;
 			font-family:'Playfair Display', Georgia, 'Times New Roman', serif;
 			font-weight:700;
-			font-size: clamp(2rem, 3.2vw, 2.75rem);
-			line-height:1.15;
+			font-size: clamp(1.75rem, 4vw, 2.35rem);
+			line-height:1.18;
 			color:#2e2720;
 		}
 		.don2-lead{
-			margin:0 0 1.35rem;
+			margin:0 auto 1rem;
 			color:rgba(46,39,32,.72);
-			font-size:.92rem;
-			line-height:1.9;
-			max-width: 62ch;
+			font-size:.9rem;
+			line-height:1.75;
+			max-width:58ch;
 		}
-		.don2-mini{ display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-top:2.25rem; }
-		.don2-mini-k{ font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; color:rgba(46,39,32,.62); margin-bottom:.35rem; }
-		.don2-mini-v{ font-size:.9rem; color:rgba(46,39,32,.86); }
+		.don2-mini{
+			display:grid;
+			grid-template-columns:1fr 1fr;
+			gap:.85rem 1.25rem;
+			margin:0 auto;
+			max-width:420px;
+		}
+		.don2-mini-k{ font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:rgba(46,39,32,.62); margin-bottom:.25rem; }
+		.don2-mini-v{ font-size:.86rem; color:rgba(46,39,32,.86); }
 
-		.don2-right{ min-width:0; }
+		.don2-main{ min-width:0; width:100%; }
 		.don2-panel{
 			background:#fff;
-			border-radius:18px;
+			border-radius:16px;
 			box-shadow: 0 14px 40px rgba(17,24,39,.08);
-			padding: 1.75rem 1.75rem 1.6rem;
+			padding: 1.25rem 1.25rem 1.15rem;
 			border:1px solid rgba(17,24,39,.07);
 		}
+		.don2-panel-head{ margin-bottom:.65rem; }
 		.don2-panel-kicker{
-			font-size:.78rem;
-			letter-spacing:.16em;
+			font-size:.72rem;
+			letter-spacing:.14em;
 			text-transform:uppercase;
 			color:rgba(46,39,32,.62);
-			margin-bottom:.4rem;
+			margin-bottom:.25rem;
 		}
 		.don2-panel-title{
 			font-family:'Playfair Display', Georgia, 'Times New Roman', serif;
 			font-weight:600;
-			font-size:1.15rem;
+			font-size:1.05rem;
 			color:#2e2720;
-			margin-bottom:1.1rem;
+			margin-bottom:.75rem;
 		}
 
-		/* Infaq + Pembangunan satu baris; Sedekah Yatim baris berikutnya (lebar penuh) */
+		/* tiga kategori satu baris di layout lebar penuh */
 		.don2-cats{
 			display:grid;
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap:.55rem;
-			margin-bottom:1.15rem;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap:.45rem;
+			margin-bottom:.85rem;
 		}
-		.don2-cat:last-child{ grid-column: 1 / -1; }
 		.don2-cat{
 			border:1px solid rgba(172,148,84,.22);
 			background:#fff;
 			border-radius:999px;
-			padding:.45rem .7rem;
+			padding:.38rem .65rem;
 			cursor:pointer;
 			display:inline-flex;
 			gap:.6rem;
@@ -259,42 +270,42 @@
 		.don2-cat-meta{ color:rgba(46,39,32,.60); font-size:.82rem; }
 		.don2-cat.active{ background:rgba(172,148,84,.14); border-color:rgba(172,148,84,.40); }
 
-		.don2-progress{ background:#fffaf0; border:1px solid rgba(172,148,84,.16); border-radius:16px; padding:1.05rem 1.05rem 1rem; margin-bottom:1.35rem; }
-		.don2-progress-top{ display:flex; align-items:baseline; justify-content:space-between; gap:1rem; margin-bottom:.5rem; }
-		.don2-progress-label{ font-weight:500; color:#2e2720; font-size:.9rem; }
-		.don2-progress-value{ font-weight:600; color:#2e2720; font-size:.9rem; }
-		.don2-bar{ height:8px; background:rgba(17,24,39,.08); border-radius:999px; overflow:hidden; }
-		.don2-bar > span{ display:block; height:100%; background:linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius:999px; }
-		.don2-progress-foot{ margin-top:.6rem; font-size:.84rem; color:rgba(46,39,32,.72); line-height:1.7; }
+		.don2-progress{ background:#fffaf0; border:1px solid rgba(172,148,84,.16); border-radius:14px; padding:.8rem .85rem .75rem; margin-bottom:.95rem; }
+		.don2-progress-top{ display:flex; align-items:baseline; justify-content:space-between; gap:.75rem; margin-bottom:.4rem; }
+		.don2-progress-label{ font-weight:500; color:#2e2720; font-size:.86rem; }
+		.don2-progress-value{ font-weight:600; color:#2e2720; font-size:.86rem; }
+		.don2-bar{ height:7px; background:rgba(17,24,39,.08); border-radius:999px; overflow:hidden; }
+		.don2-progress-foot{ margin-top:.45rem; font-size:.8rem; color:rgba(46,39,32,.72); line-height:1.5; }
 
-		.don2-form{ margin-top:.15rem; padding-top:1.25rem; border-top:1px solid rgba(17,24,39,.06); }
+		.don2-form{ margin-top:0; padding-top:.95rem; border-top:1px solid rgba(17,24,39,.06); }
 		.don2-grid{
 			display:grid;
 			grid-template-columns:1fr 1fr;
-			gap: 1.05rem 1.1rem;
+			gap: .7rem .8rem;
 			align-items:start;
 		}
 		.don2-field--full{ grid-column: 1 / -1; }
 		.don2-field{ min-width:0; }
+		.don2-bar > span{ display:block; height:100%; background:linear-gradient(90deg, var(--primary), var(--primary-dark)); border-radius:999px; }
 		.don2-field label{
 			display:block;
-			font-size:.66rem;
-			letter-spacing:.12em;
+			font-size:.64rem;
+			letter-spacing:.1em;
 			text-transform:uppercase;
 			color:rgba(46,39,32,.60);
-			margin-bottom:.45rem;
-			line-height:1.5;
+			margin-bottom:.3rem;
+			line-height:1.4;
 		}
-		.don2-field input, .don2-field select{
+		.don2-field input:not([type="file"]), .don2-field select{
 			width:100%;
-			padding:.75rem .9rem;
+			padding:.58rem .75rem;
 			border:1px solid rgba(17,24,39,.09);
-			border-radius:16px;
+			border-radius:12px;
 			background:#fff;
 			outline:none;
-			font-size:.88rem;
-			line-height:1.6;
-			min-height:44px;
+			font-size:.86rem;
+			line-height:1.45;
+			min-height:40px;
 			transition: border-color 160ms ease, box-shadow 160ms ease;
 		}
 		.don2-field select{
@@ -308,21 +319,100 @@
 			background-size:16px 16px;
 		}
 		.don2-field input[type="file"]{
-			padding:.55rem .75rem;
+			padding:0;
 			min-height:auto;
-			border-radius:14px;
-			background:#fff;
+			border:none;
+			background:transparent;
 		}
-		.don2-field input:focus, .don2-field select:focus{
+		.don2-file{
+			position:relative;
+			display:flex;
+			align-items:center;
+			gap:.5rem;
+			flex-wrap:wrap;
+			padding:.4rem .55rem;
+			border:1px dashed rgba(172,148,84,.34);
+			border-radius:12px;
+			background:rgba(255,250,240,.55);
+			cursor:pointer;
+			overflow:hidden;
+			transition:border-color 160ms ease, background 160ms ease;
+		}
+		.don2-file:hover{
+			border-color:rgba(172,148,84,.48);
+			background:rgba(255,250,240,.85);
+		}
+		.don2-file-input{
+			position:absolute;
+			inset:0;
+			width:100%;
+			height:100%;
+			opacity:0;
+			cursor:pointer;
+		}
+		.don2-file-btn{
+			display:inline-flex;
+			align-items:center;
+			justify-content:center;
+			padding:.32rem .65rem;
+			border-radius:999px;
+			background:rgba(172,148,84,.16);
+			color:#2e2720;
+			font-size:.7rem;
+			font-weight:500;
+			line-height:1.2;
+			flex-shrink:0;
+		}
+		.don2-file-name{
+			font-size:.72rem;
+			color:rgba(46,39,32,.62);
+			line-height:1.35;
+			word-break:break-all;
+		}
+		.don2-file-name.is-selected{ color:rgba(46,39,32,.82); }
+		.don2-field input:focus:not([type="file"]), .don2-field select:focus{
 			border-color: rgba(172,148,84,.48);
 			box-shadow: 0 0 0 4px rgba(172,148,84,.12);
 		}
 		.don2-err{ margin-top:.35rem; font-size:.82rem; color:#b91c1c; }
-		.don2-actions{ margin-top:1.35rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
-		.don2-actions .btn{ padding:.55rem 1.05rem; font-size:.82rem; }
-		.don2-actions .btn.btn-outline{ border-width:1px; }
+		.don2-actions{
+			margin-top:.95rem;
+			display:flex;
+			gap:.6rem;
+			flex-wrap:wrap;
+			align-items:stretch;
+		}
+		.don2-actions .btn{
+			display:inline-flex;
+			align-items:center;
+			justify-content:center;
+			min-width:6.25rem;
+			min-height:2.35rem;
+			padding:.5rem 1.15rem;
+			font-size:.8rem;
+			font-weight:500;
+			line-height:1;
+			box-shadow:none;
+			text-decoration:none;
+			border-radius:999px;
+		}
+		.don2-actions button.btn{
+			border:none;
+			appearance:none;
+			-webkit-appearance:none;
+			cursor:pointer;
+		}
+		.don2-actions .btn-outline{
+			border:1.5px solid rgba(172,148,84,.48);
+			background:transparent;
+			color:var(--primary-dark);
+		}
+		.don2-actions .btn-outline:hover{
+			background:rgba(172,148,84,.08);
+			color:var(--primary-dark);
+		}
 
-		.don2-pay{ margin-top:1.7rem; padding-top:1.25rem; border-top:1px solid rgba(17,24,39,.06); }
+		.don2-pay{ margin-top:1.15rem; padding-top:.95rem; border-top:1px solid rgba(17,24,39,.06); }
 		.don2-pay-kicker{
 			font-size:.72rem;
 			letter-spacing:.12em;
@@ -333,18 +423,18 @@
 		.don2-pay-title{
 			font-family:'Playfair Display', Georgia, 'Times New Roman', serif;
 			font-weight:600;
-			font-size:.98rem;
+			font-size:.92rem;
 			color:#2e2720;
-			margin-bottom:.75rem;
+			margin-bottom:.55rem;
 		}
-		.don2-pay-list{ display:flex; flex-direction:column; gap:.6rem; }
+		.don2-pay-list{ display:flex; flex-direction:column; gap:.45rem; }
 		.don2-pay-item{
 			display:flex;
 			align-items:flex-start;
 			justify-content:space-between;
 			gap:0.5rem;
-			padding:.85rem .9rem;
-			border-radius:16px;
+			padding:.65rem .75rem;
+			border-radius:12px;
 			border:1px solid rgba(17,24,39,.07);
 			background:#fff;
 		}
@@ -364,18 +454,18 @@
 		}
 		.don2-copy:hover{ background:rgba(17,24,39,.06); border-color:rgba(172,148,84,.24); transform: translateY(-1px); }
 
-		/* make action buttons feel lighter */
-		.don2-actions .btn{ box-shadow:none; }
-
 		@media (max-width: 1000px){
-			.don2-split{ grid-template-columns: 1fr; }
-			.don2-left{ min-height: auto; padding: 2.25rem 1.5rem; }
-			.don2-mini{ grid-template-columns: 1fr; margin-top:1.5rem; }
+			.don2-page{ padding:2.75rem 0; }
+			.don2-stack{ gap:1.15rem; max-width:100%; }
+			.don2-mini{ grid-template-columns:1fr; max-width:100%; }
+			.don2-cats{ grid-template-columns:1fr; }
+			.don2-grid{ grid-template-columns:1fr; }
+			.don2-panel{ padding:1.25rem 1.15rem 1.1rem; }
 		}
-		@media (max-width: 700px){
-			.don2-page{ padding: 2.25rem 0; }
-			.don2-panel{ padding: 1.25rem 1.1rem 1.1rem; }
-			.don2-grid{ grid-template-columns: 1fr; }
+		@media (max-width: 640px){
+			.don2-page{ padding:2.25rem 0; }
+			.don2-stack{ gap:1.1rem; }
+			.don2-panel{ padding:1.25rem 1.1rem 1.1rem; }
 		}
 	</style>
 
@@ -389,7 +479,7 @@
 			});
 
 			const progress = @json($progress ?? []);
-			const mapTitle = { infaq:'Infaq', construction:'Pembangunan', orphans:'Sedekah Yatim' };
+			const mapTitle = @json($categoryTitleMap ?? []);
 			const label = document.getElementById('don2-progress-label');
 			const value = document.getElementById('don2-progress-value');
 			const bar = document.getElementById('don2-progress-bar');
@@ -418,9 +508,24 @@
 		}
 
 		(function init(){
+			const receiptInput = document.getElementById('donation-receipt');
+			const receiptName = document.getElementById('donation-receipt-name');
+			if(receiptInput && receiptName){
+				receiptInput.addEventListener('change', () => {
+					const file = receiptInput.files && receiptInput.files[0];
+					if(file){
+						receiptName.textContent = file.name;
+						receiptName.classList.add('is-selected');
+					}else{
+						receiptName.textContent = 'Belum ada file dipilih';
+						receiptName.classList.remove('is-selected');
+					}
+				});
+			}
+
 			const params = new URLSearchParams(window.location.search);
 			const fromQuery = params.get('category');
-			const allowed = ['infaq', 'construction', 'orphans'];
+			const allowed = @json(collect($cats)->pluck('key')->filter()->values()->all());
 			const initial = allowed.includes(fromQuery)
 				? fromQuery
 				: (document.getElementById('donation-category')?.value || 'infaq');

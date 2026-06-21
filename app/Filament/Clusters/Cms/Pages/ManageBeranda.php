@@ -16,6 +16,7 @@ use App\Models\HomeSupportSection;
 use App\Support\CmsMediaPath;
 use App\Support\CmsPublishedDefaults;
 use App\Support\CmsStorage;
+use App\Support\PublicPageCache;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
@@ -352,5 +353,7 @@ class ManageBeranda extends CmsPage
             ->title('Konten beranda disimpan.')
             ->success()
             ->send();
+
+        PublicPageCache::forgetHome();
     }
 }

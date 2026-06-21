@@ -1,0 +1,51 @@
+@startuml ClassDiagram-Overview
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+left to right direction
+
+title Class Diagram Overview\nSistem Informasi Website Masjid Annur
+
+package "Autentikasi & Notifikasi" #E8F4FD {
+  class User
+  class FcmToken
+  class PushNotification
+  class NotificationSetting
+}
+
+package "Transaksi Publik" #E8FDE8 {
+  class Donation
+  class Expense
+  class ContactMessage
+}
+
+package "CMS Global" #FFF8E8 {
+  class SiteSettings
+  class ProfilePageContent
+  class ActivitiesPageContent
+  class DonationPageContent
+}
+
+package "CMS Beranda" #FDE8F4 {
+  class HomeHero
+  class HomeAbout
+  class HomeOfficerRoster
+  class HomePageMedia
+  class HomeConstructionHighlight
+  class HomeDonationPitch
+  class HomeActivitySection
+  class HomeActivityItem
+  class HomeSupportSection
+  class HomeSupportCard
+  class HomeEventSection
+  class HomeUpcomingEvent
+}
+
+User "1" --> "0..*" FcmToken : memiliki
+User "1" --> "0..*" PushNotification : membuat
+
+HomeActivitySection "1" --> "0..*" HomeActivityItem : berisi
+HomeSupportSection "1" --> "0..*" HomeSupportCard : berisi
+HomeEventSection "1" --> "0..*" HomeUpcomingEvent : berisi
+
+@enduml

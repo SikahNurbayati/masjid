@@ -12,11 +12,20 @@ return new class extends Migration
     {
         Schema::create('notification_settings', function (Blueprint $table) {
             $table->id();
+
             $table->boolean('notifications_enabled')->default(true);
             $table->boolean('prompt_on_load')->default(true);
+
+            $table->boolean('auto_weekly_pembangunan_enabled')->default(true);
+            $table->time('auto_weekly_pembangunan_time')->default('09:00:00');
+
+            $table->boolean('auto_routine_reminder_enabled')->default(true);
+            $table->time('auto_routine_reminder_time')->default('08:00:00');
+
             $table->string('default_target_audience', 40)->default('all');
             $table->string('default_click_action_url', 1000)->nullable();
             $table->string('default_icon_url', 1000)->nullable();
+
             $table->timestamps();
         });
 
