@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PublicPageCache;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -35,6 +36,12 @@ class Donation extends Model
         return [
             'amount' => 'decimal:2',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => PublicPageCache::forgetDonationStats());
+        static::deleted(fn () => PublicPageCache::forgetDonationStats());
     }
 
     /**

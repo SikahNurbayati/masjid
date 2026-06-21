@@ -6,15 +6,45 @@ use App\Models\Donation;
 use App\Models\DonationPageContent;
 use App\Models\HomeConstructionHighlight;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 final class DonationTotals
 {
+    /**
+     * Ringkasan agregat donasi untuk beranda (di-cache agar tidak query berulang).
+     *
+     * @return array{construction: int, all: int, donors: int}
+     */
+    public static function cachedSummaryForHome(): array
+    {
+        /** @var array{construction: int, all: int, donors: int} $summary */
+        $summary = Cache::remember(
+            PublicPageCache::donationStatsKey(),
+            PublicPageCache::DONATION_STATS_SECONDS,
+            function (): array {
+                $construction = (int) round((float) Donation::query()
+                    ->where('category', Donation::CATEGORY_CONSTRUCTION)
+                    ->sum('amount'));
+
+                return [
+                    'construction' => $construction,
+                    'all' => (int) round((float) Donation::query()->sum('amount')),
+                    'donors' => (int) (DB::table('donations')
+                        ->whereNotNull('phone')
+                        ->where('phone', '!=', '')
+                        ->selectRaw('COUNT(DISTINCT phone) as c')
+                        ->value('c') ?? 0),
+                ];
+            }
+        );
+
+        return $summary;
+    }
+
     public static function constructionAmountInt(): int
     {
-        return (int) round((float) Donation::query()
-            ->where('category', Donation::CATEGORY_CONSTRUCTION)
-            ->sum('amount'));
+        return self::cachedSummaryForHome()['construction'];
     }
 
     /**
@@ -41,16 +71,12 @@ final class DonationTotals
 
     public static function allAmountInt(): int
     {
-        return (int) round((float) Donation::query()->sum('amount'));
+        return self::cachedSummaryForHome()['all'];
     }
 
     public static function donorCountDistinct(): int
     {
-        return (int) (DB::table('donations')
-            ->whereNotNull('phone')
-            ->where('phone', '!=', '')
-            ->selectRaw('COUNT(DISTINCT phone) as c')
-            ->value('c') ?? 0);
+        return self::cachedSummaryForHome()['donors'];
     }
 
     /**
@@ -136,6 +162,21 @@ final class DonationTotals
      * @return array{infaq: array{total: string, donors: int, percent: float}, construction: array{total: string, donors: int, percent: float}, orphans: array{total: string, donors: int, percent: float}}
      */
     public static function progressByCategory(): array
+    {
+        /** @var array{infaq: array{total: string, donors: int, percent: float}, construction: array{total: string, donors: int, percent: float}, orphans: array{total: string, donors: int, percent: float}} $cached */
+        $cached = Cache::remember(
+            PublicPageCache::donationProgressKey(),
+            PublicPageCache::DONATION_STATS_SECONDS,
+            fn (): array => self::buildProgressByCategory()
+        );
+
+        return $cached;
+    }
+
+    /**
+     * @return array{infaq: array{total: string, donors: int, percent: float}, construction: array{total: string, donors: int, percent: float}, orphans: array{total: string, donors: int, percent: float}}
+     */
+    protected static function buildProgressByCategory(): array
     {
         $goals = DonationPageContent::instance()->categoryGoalAmounts();
         $constructionGoal = max(1, (int) ($goals[Donation::CATEGORY_CONSTRUCTION] ?? HomeConstructionHighlight::instance()->goal_amount ?: 500_000_000));

@@ -6,6 +6,7 @@ use App\Filament\Clusters\Cms\CmsPage;
 use App\Filament\Clusters\Cms\DonationPageContentForm;
 use App\Models\DonationPageContent;
 use App\Support\CmsPublishedDefaults;
+use App\Support\PublicPageCache;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
@@ -171,5 +172,7 @@ class ManageDonasi extends CmsPage
             ->title('Halaman donasi disimpan.')
             ->success()
             ->send();
+
+        PublicPageCache::forgetDonationStats();
     }
 }

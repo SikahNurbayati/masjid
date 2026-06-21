@@ -6,6 +6,7 @@ use App\Filament\Clusters\Cms\CmsPage;
 use App\Filament\Clusters\Cms\SiteSettingsForm;
 use App\Models\SiteSettings;
 use App\Support\CmsPublishedDefaults;
+use App\Support\PublicPageCache;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
@@ -121,6 +122,9 @@ class ManageHeaderNavigasi extends CmsPage
         $record = SiteSettings::instance();
         $record->fill($payload);
         $record->save();
+
+        SiteSettings::flushCachedInstance();
+        PublicPageCache::forgetSiteSettings();
 
         Notification::make()
             ->title('Header & navigasi disimpan.')

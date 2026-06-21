@@ -504,7 +504,7 @@
 				@foreach(($activities ?? []) as $act)
 					<a href="{{ $act['link'] ?? route('activities') }}" class="ha2-card reveal-on-scroll" aria-label="{{ $act['title'] }}">
 						<div class="ha2-media">
-							<img src="{{ $act['image'] }}" alt="{{ $act['title'] }}">
+							<img src="{{ $act['image'] }}" alt="{{ $act['title'] }}" loading="lazy" decoding="async">
 						</div>
 						<div class="ha2-body">
 							@if(!empty($act['typeLabel']))
@@ -1074,6 +1074,21 @@
 		.media-frame > video{
 			position:absolute; top:0; left:0; width:100%; height:100%; border:0;
 		}
+		.media-frame.is-lazy-pending{
+			background: linear-gradient(135deg, #1a2230 0%, #0f172a 100%);
+		}
+		.media-frame.is-lazy-pending::after{
+			content:"Memuat…";
+			position:absolute;
+			inset:0;
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			color:rgba(255,255,255,.72);
+			font-size:.82rem;
+			letter-spacing:.08em;
+			text-transform:uppercase;
+		}
 
 		/* Donasi: progres pembangunan + ajakan — dua kolom */
 		.home-donate{ background:#fff; border-top:1px solid rgba(17,24,39,.06); border-bottom:1px solid rgba(17,24,39,.06); }
@@ -1170,7 +1185,7 @@
 					@foreach(($supportCards ?? []) as $card)
 						<div class="support2-card">
 							<div class="support2-card-media">
-								<img src="{{ $card['image'] ?? asset('img/kegiatan2.jpg') }}" alt="{{ $card['title'] ?? 'Donasi' }}">
+								<img src="{{ $card['image'] ?? asset('img/kegiatan2.jpg') }}" alt="{{ $card['title'] ?? 'Donasi' }}" loading="lazy" decoding="async">
 							</div>
 							<div class="support2-card-body">
 								<div class="support2-card-title">{{ $card['title'] ?? 'Donate' }}</div>
@@ -1264,21 +1279,19 @@
 			<div class="home-media-grid">
 				<div class="media-card">
 					<h3 class="media-card-title">{{ $videoSectionTitle ?? 'Video' }}</h3>
-					<div class="media-frame">
-						@if(!empty($videoEmbedHtml))
-							{!! $videoEmbedHtml !!}
-						@elseif(!empty($videoFileUrl))
+					@if(!empty($videoEmbedHtml))
+						<div class="media-frame">{!! $videoEmbedHtml !!}</div>
+					@elseif(!empty($videoFileUrl))
+						<div class="media-frame">
 							<video src="{{ $videoFileUrl }}" controls playsinline preload="metadata" title="Video masjid"></video>
-						@else
-							<iframe src="{{ $videoUrl ?? 'https://www.youtube.com/embed/dQw4w9WgXcQ' }}" title="Video masjid" allowfullscreen></iframe>
-						@endif
-					</div>
+						</div>
+					@else
+						<div class="media-frame is-lazy-pending" data-lazy-embed="{{ $videoUrl ?? 'https://www.youtube.com/embed/dQw4w9WgXcQ' }}" data-embed-title="Video masjid"></div>
+					@endif
 				</div>
 				<div class="media-card">
 					<h3 class="media-card-title">{{ $mapSectionTitle ?? 'Lokasi masjid' }}</h3>
-					<div class="media-frame" style="background:#e8eef5;">
-						<iframe src="{{ $mapUrl ?? 'https://maps.google.com/maps?q=-6.200000,106.816666&z=15&output=embed' }}" loading="lazy" title="Peta lokasi masjid"></iframe>
-					</div>
+					<div class="media-frame is-lazy-pending" style="background:#e8eef5;" data-lazy-embed="{{ $mapUrl ?? 'https://maps.google.com/maps?q=-6.200000,106.816666&z=15&output=embed' }}" data-embed-title="Peta lokasi masjid"></div>
 				</div>
 			</div>
 		</div>
@@ -1377,6 +1390,41 @@
 				if (document.visibilityState === 'visible') tryFetch();
 			});
 			setInterval(tryFetch, 30 * 60 * 1000);
+		})();
+	</script>
+
+	<script>
+		(function(){
+			function mountEmbed(el){
+				var src = el.getAttribute('data-lazy-embed');
+				if (!src || el.dataset.embedLoaded === '1') return;
+				el.dataset.embedLoaded = '1';
+				el.classList.remove('is-lazy-pending');
+				var iframe = document.createElement('iframe');
+				iframe.src = src;
+				iframe.title = el.getAttribute('data-embed-title') || '';
+				iframe.loading = 'lazy';
+				iframe.setAttribute('allowfullscreen', '');
+				el.appendChild(iframe);
+			}
+
+			var nodes = document.querySelectorAll('[data-lazy-embed]');
+			if (!nodes.length) return;
+
+			if (!('IntersectionObserver' in window)) {
+				nodes.forEach(mountEmbed);
+				return;
+			}
+
+			var observer = new IntersectionObserver(function(entries){
+				entries.forEach(function(entry){
+					if (!entry.isIntersecting) return;
+					mountEmbed(entry.target);
+					observer.unobserve(entry.target);
+				});
+			}, { rootMargin: '240px 0px' });
+
+			nodes.forEach(function(el){ observer.observe(el); });
 		})();
 	</script>
 @endsection

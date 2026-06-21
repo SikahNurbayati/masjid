@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Support\CmsMediaPath;
 use App\Support\CmsStorage;
+use App\Support\PublicPageCache;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 class SiteSettings extends Model
@@ -43,14 +45,34 @@ class SiteSettings extends Model
         ];
     }
 
+    private static ?self $resolvedInstance = null;
+
     public static function instance(): self
     {
-        $row = static::query()->first();
-        if ($row) {
-            return $row;
+        if (self::$resolvedInstance instanceof self) {
+            return self::$resolvedInstance;
         }
 
-        return static::query()->create(self::defaultAttributes());
+        self::$resolvedInstance = Cache::remember(
+            PublicPageCache::siteSettingsKey(),
+            PublicPageCache::SITE_SETTINGS_SECONDS,
+            function (): self {
+                $row = static::query()->first();
+                if ($row) {
+                    return $row;
+                }
+
+                return static::query()->create(self::defaultAttributes());
+            }
+        );
+
+        return self::$resolvedInstance;
+    }
+
+    public static function flushCachedInstance(): void
+    {
+        Cache::forget(PublicPageCache::siteSettingsKey());
+        self::$resolvedInstance = null;
     }
 
     /**

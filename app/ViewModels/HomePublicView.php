@@ -16,8 +16,9 @@ use App\Support\CmsMediaPath;
 use App\Support\CmsStorage;
 use App\Support\DonationTotals;
 use App\Support\MapEmbedUrl;
-use App\Support\PrayerTimes;
+use App\Support\PublicPageCache;
 use App\Support\VideoEmbedUrl;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 final class HomePublicView
@@ -26,6 +27,21 @@ final class HomePublicView
      * @return array<string, mixed>
      */
     public static function data(): array
+    {
+        /** @var array<string, mixed> $payload */
+        $payload = Cache::remember(
+            PublicPageCache::homeViewKey(),
+            PublicPageCache::HOME_VIEW_SECONDS,
+            fn (): array => self::buildData()
+        );
+
+        return $payload;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected static function buildData(): array
     {
         $hero = HomeHero::instance();
         $about = HomeAbout::instance();
@@ -40,9 +56,12 @@ final class HomePublicView
         $pitch = HomeDonationPitch::instance();
         $media = HomePageMedia::instance();
 
-        $constructionTotal = DonationTotals::constructionAmountInt();
+        $donationSummary = DonationTotals::cachedSummaryForHome();
+        $constructionTotal = $donationSummary['construction'];
         $constructionGoal = max(1, (int) $construction->goal_amount);
-        $constructionPercentRaw = DonationTotals::constructionProgressPercent($constructionGoal);
+        $constructionPercentRaw = $constructionTotal < 1
+            ? 0.0
+            : min(100.0, ($constructionTotal / $constructionGoal) * 100);
         $constructionPercentLabel = DonationTotals::formatProgressPercent($constructionPercentRaw);
         $constructionBarPercent = DonationTotals::progressBarWidthPercent($constructionPercentRaw, $constructionTotal);
 
@@ -133,7 +152,8 @@ final class HomePublicView
             'constructionCtaLabel' => $construction->cta_label ?? 'Donasi',
             'constructionCtaUrl' => route('donation'),
 
-            'prayerTimes' => PrayerTimes::todayForSite($site, $media->map_embed_url),
+            // Jadwal salat dimuat async via /api/prayer-times agar beranda tidak menunggu API eksternal.
+            'prayerTimes' => null,
 
             'donationPitchKicker' => $pitch->kicker,
             'donationMotivationTitle' => $pitch->title,
@@ -142,8 +162,8 @@ final class HomePublicView
             'donateCtaPrimaryUrl' => self::safeRoute($pitch->cta_primary_route ?? 'donation'),
             'donateCtaSecondaryLabel' => $pitch->cta_secondary_label,
             'donateCtaSecondaryUrl' => self::safeRoute($pitch->cta_secondary_route ?? 'contact'),
-            'donorCount' => DonationTotals::donorCountDistinct(),
-            'donationTotal' => DonationTotals::formattedRupiahFromInt(DonationTotals::allAmountInt()),
+            'donorCount' => $donationSummary['donors'],
+            'donationTotal' => DonationTotals::formattedRupiahFromInt($donationSummary['all']),
 
             'videoSectionTitle' => $media->video_section_title,
             'mapSectionTitle' => $media->map_section_title,
@@ -181,8 +201,13 @@ final class HomePublicView
             static fn (array $m): string => VideoEmbedUrl::iframeSrcFromStoredUrl($m[0]),
             is_string($out) ? $out : $html
         );
+        $final = is_string($out) ? $out : $html;
 
-        return is_string($out) ? $out : $html;
+        if (! preg_match('/\sloading=/i', $final)) {
+            $final = preg_replace('/<iframe/i', '<iframe loading="lazy"', $final) ?? $final;
+        }
+
+        return $final;
     }
 
     protected static function safeRoute(string $name): string
