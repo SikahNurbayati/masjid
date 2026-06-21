@@ -205,8 +205,29 @@
 			transition:background 160ms ease, border-color 160ms ease, opacity 160ms ease;
 		}
 		.prayer-strip-item.is-next{
-			background:rgba(172,148,84,.12);
-			border-color:rgba(172,148,84,.24);
+			background:rgba(172,148,84,.16);
+			border-color:rgba(172,148,84,.42);
+			box-shadow:0 0 0 1px rgba(172,148,84,.18);
+		}
+		.prayer-strip-item.is-next .prayer-strip-label{
+			color:var(--primary,#ac9454);
+			font-weight:700;
+		}
+		.prayer-strip-item.is-next .prayer-strip-time{
+			color:var(--primary-dark,#8f7a43);
+		}
+		.prayer-strip-item.is-next .prayer-strip-badge{
+			display:block;
+		}
+		.prayer-strip-badge{
+			display:none;
+			margin-top:.12rem;
+			font-size:.52rem;
+			letter-spacing:.08em;
+			text-transform:uppercase;
+			color:var(--primary,#ac9454);
+			font-weight:700;
+			line-height:1.1;
 		}
 		.prayer-strip-item.is-passed{ opacity:.52; }
 		.prayer-strip-label{
@@ -256,9 +277,10 @@
 					<div class="prayer-strip-items" id="prayer-rows">
 						@foreach(($prayerTimes['items'] ?? []) as $row)
 							@if(! in_array($row['key'] ?? '', ['sunrise', 'terbit'], true))
-								<div class="prayer-strip-item" data-prayer-iso="{{ $row['iso'] }}" data-prayer-label="{{ $row['label'] }}">
+								<div class="prayer-strip-item" data-prayer-key="{{ $row['key'] }}" data-prayer-iso="{{ $row['iso'] }}" data-prayer-label="{{ $row['label'] }}">
 									<div class="prayer-strip-label">{{ $row['label'] }}</div>
 									<div class="prayer-strip-time">{{ $row['time'] }}</div>
+									<div class="prayer-strip-badge">Berikutnya</div>
 								</div>
 							@endif
 						@endforeach
@@ -1307,17 +1329,31 @@
 
 			const skipKeys = { sunrise: true, terbit: true };
 
+			function prayerKey(it){
+				return String((it && it.key) || '').toLowerCase();
+			}
+
+			function cellMap(cells){
+				const map = {};
+				cells.forEach(function(c){
+					const k = (c.dataset.prayerKey || '').toLowerCase();
+					if (k) map[k] = c;
+				});
+				return map;
+			}
+
 			function renderRows(items){
 				const wrap = document.getElementById('prayer-rows');
 				if (!wrap) return;
 				wrap.innerHTML = '';
 				items.forEach(function(it){
-					if (skipKeys[it.key]) return;
+					if (skipKeys[prayerKey(it)]) return;
 					const cell = document.createElement('div');
 					cell.className = 'prayer-strip-item';
+					cell.dataset.prayerKey = prayerKey(it);
 					cell.dataset.prayerIso = it.iso;
 					cell.dataset.prayerLabel = it.label;
-					cell.innerHTML = '<div class="prayer-strip-label"></div><div class="prayer-strip-time"></div>';
+					cell.innerHTML = '<div class="prayer-strip-label"></div><div class="prayer-strip-time"></div><div class="prayer-strip-badge">Berikutnya</div>';
 					cell.querySelector('.prayer-strip-label').textContent = it.label;
 					cell.querySelector('.prayer-strip-time').textContent = it.time;
 					wrap.appendChild(cell);
@@ -1360,26 +1396,41 @@
 
 				const now = Date.now();
 				const items = payload.items
-					.filter(function(it){ return !skipKeys[it.key]; })
+					.filter(function(it){ return !skipKeys[prayerKey(it)]; })
 					.map(function(it){
-						return { label: it.label, time: it.time, iso: it.iso, t: new Date(it.iso).getTime() };
+						return { key: prayerKey(it), label: it.label, time: it.time, iso: it.iso, t: new Date(it.iso).getTime() };
 					})
-					.filter(function(it){ return !isNaN(it.t); });
+					.filter(function(it){ return it.key && !isNaN(it.t); });
 
 				const cells = document.querySelectorAll('#prayer-rows .prayer-strip-item');
+				const byKey = cellMap(cells);
+
 				items.forEach(function(it){
 					const passed = it.t <= now;
-					const cell = Array.from(cells).find(function(c){ return c.dataset.prayerIso === it.iso; });
+					const cell = byKey[it.key];
 					if (cell) {
 						cell.classList.toggle('is-passed', passed);
 						cell.classList.remove('is-next');
+						cell.removeAttribute('aria-current');
 					}
 				});
 
-				const next = items.find(function(it){ return it.t > now; });
+				let next = items.find(function(it){ return it.t > now; });
+				let rollsToTomorrow = false;
+				if (!next && items.length) {
+					next = items[0];
+					rollsToTomorrow = true;
+				}
+
 				if (next) {
-					const cell = Array.from(cells).find(function(c){ return c.dataset.prayerIso === next.iso; });
-					if (cell) cell.classList.add('is-next');
+					const cell = byKey[next.key];
+					if (cell) {
+						cell.classList.add('is-next');
+						if (rollsToTomorrow) {
+							cell.classList.remove('is-passed');
+						}
+						cell.setAttribute('aria-current', 'true');
+					}
 				}
 			}
 

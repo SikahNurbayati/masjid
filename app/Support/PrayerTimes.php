@@ -229,7 +229,7 @@ final class PrayerTimes
                 'key' => strtolower($apiKey),
                 'label' => $label,
                 'time' => $time,
-                'iso' => $dt->toIso8601String(),
+                'iso' => $dt->format('Y-m-d\TH:i:sP'),
             ];
         }
 
@@ -330,7 +330,7 @@ final class PrayerTimes
                 'key' => $key,
                 'label' => $label,
                 'time' => $time,
-                'iso' => $dt->toIso8601String(),
+                'iso' => $dt->format('Y-m-d\TH:i:sP'),
             ];
         }
 
