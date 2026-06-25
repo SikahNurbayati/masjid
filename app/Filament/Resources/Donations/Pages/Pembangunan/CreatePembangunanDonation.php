@@ -2,10 +2,10 @@
 
 namespace App\Filament\Resources\Donations\Pages\Pembangunan;
 
+use App\Filament\Pages\Resource\CreateRecordPage;
 use App\Filament\Resources\Donations\PembangunanDonationResource;
-use Filament\Resources\Pages\CreateRecord;
 
-class CreatePembangunanDonation extends CreateRecord
+class CreatePembangunanDonation extends CreateRecordPage
 {
     protected static string $resource = PembangunanDonationResource::class;
 }

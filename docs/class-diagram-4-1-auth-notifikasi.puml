@@ -1,0 +1,99 @@
+@startuml ClassDiagram-4-1-Auth-Notifikasi
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam dpi 180
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam classFontSize 9
+skinparam classAttributeFontSize 8
+left to right direction
+
+title Class Diagram — Autentikasi & Notifikasi\n(Gambar 4.1)
+
+package "Autentikasi & Notifikasi" {
+
+  class "User\n(users)" as User <<Entity>> {
+    - id : bigint
+    - name : string
+    - email : string {unique}
+    - password : string
+    - role : string
+    - email_verified_at : datetime
+    - remember_token : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + canAccessPanel() : boolean
+    + fcmTokens() : HasMany
+  }
+
+  class "FcmToken\n(fcm_tokens)" as FcmToken <<Entity>> {
+    - id : bigint
+    - user_id : bigint {nullable, FK}
+    - token : text
+    - token_hash : string {unique}
+    - user_agent : text
+    - platform : string
+    - is_active : boolean
+    - last_seen_at : datetime
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + user() : BelongsTo
+  }
+
+  class "PushNotification\n(push_notifications)" as PushNotification <<Entity>> {
+    - id : bigint
+    - created_by_user_id : bigint {nullable, FK}
+    - title : string
+    - body : text
+    - image_url : string
+    - click_action_url : string
+    - target_audience : string
+    - status : string
+    - scheduled_at : datetime
+    - queued_at : datetime
+    - sent_at : datetime
+    - total_recipients : int
+    - success_count : int
+    - failure_count : int
+    - last_error : text
+    - payload : json
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + createdBy() : BelongsTo
+  }
+
+  class "NotificationSetting\n(notification_settings)" as NotificationSetting <<Singleton>> {
+    - id : bigint
+    - notifications_enabled : boolean
+    - prompt_on_load : boolean
+    - auto_weekly_pembangunan_enabled : boolean
+    - auto_weekly_pembangunan_time : time
+    - auto_routine_reminder_enabled : boolean
+    - auto_routine_reminder_time : time
+    - default_target_audience : string
+    - default_click_action_url : string
+    - default_icon_url : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : NotificationSetting
+  }
+}
+
+' Posisi: User kiri, FcmToken & PushNotification kanan (vertikal)
+FcmToken -[hidden]down- PushNotification
+User -[hidden]right- FcmToken
+
+' NotificationSetting terpisah di atas (tanpa relasi FK)
+NotificationSetting -[hidden]down- User
+NotificationSetting -[hidden]right- FcmToken
+
+User "1" -right-> "0..*" FcmToken : memiliki
+User "1" -right-> "0..*" PushNotification : membuat
+
+@enduml

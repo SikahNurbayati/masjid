@@ -99,8 +99,7 @@
 			display:flex;
 			flex-direction:column;
 			gap:1.15rem;
-			max-width:900px;
-			margin:0 auto;
+			width:100%;
 			position:relative;
 			z-index:1;
 		}
@@ -108,7 +107,7 @@
 			background:#fff;
 			border:1px solid rgba(17,24,39,.07);
 			box-shadow: 0 12px 32px rgba(17,24,39,.06);
-			padding:1.35rem 1.35rem 1.2rem;
+			padding:1.5rem 1.75rem 1.35rem;
 			border-radius:20px;
 			min-width:0;
 		}
@@ -209,7 +208,7 @@
 
 		@media (max-width: 640px){
 			.actd2-stack{ gap:1rem; }
-			.actd2-panel{ padding:1.1rem 1rem 1rem; border-radius:16px; }
+			.actd2-panel{ padding:1.25rem 1.15rem 1.1rem; border-radius:16px; }
 			.actd2-thumb{ width: 280px; }
 		}
 		@media (prefers-reduced-motion: reduce){

@@ -4,10 +4,12 @@ namespace App\Filament\Clusters\Keuangan\Pages;
 
 use App\Filament\Clusters\Keuangan\FinanceExportForm;
 use App\Filament\Clusters\Keuangan\KeuanganPage;
+use App\Filament\Concerns\ChecksKeuanganUmumAccess;
 use App\Filament\Widgets\KeuanganStatsWidget;
 use App\Filament\Widgets\PemasukanPengeluaranTrendChart;
 use App\Filament\Widgets\PemasukanPerKategoriChart;
 use App\Support\FinanceMonthlyExport;
+use App\Support\FinanceScope;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -24,6 +26,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class KeuanganRingkasan extends KeuanganPage
 {
+    use ChecksKeuanganUmumAccess;
+
     protected static string $routePath = 'ringkasan';
 
     protected static ?string $title = 'Ringkasan keuangan';
@@ -81,7 +85,7 @@ class KeuanganRingkasan extends KeuanganPage
                     ->footer([
                         Actions::make([
                             Action::make('export')
-                                ->label('Unduh CSV')
+                                ->label('Unduh Excel')
                                 ->icon(Heroicon::OutlinedArrowDownTray)
                                 ->submit('export'),
                         ])
@@ -102,6 +106,6 @@ class KeuanganRingkasan extends KeuanganPage
             ->success()
             ->send();
 
-        return FinanceMonthlyExport::streamDownloadFromFormState($state);
+        return FinanceMonthlyExport::streamDownloadFromFormState($state, FinanceScope::all());
     }
 }

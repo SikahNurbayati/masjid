@@ -1,0 +1,13 @@
+' Referensi skin B5 — sudah disalin inline ke setiap class-diagram-4-*.puml
+' agar bisa di-render di PlantUML Online (tidak mendukung !include file lokal).
+' File ini dipakai hanya sebagai acuan jika mengubah gaya semua diagram sekaligus.
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam dpi 180
+skinparam nodesep 15
+skinparam ranksep 25
+skinparam classFontSize 9
+skinparam classAttributeFontSize 8
+top to bottom direction

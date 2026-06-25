@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\FinanceScope;
 use App\Support\FinanceSummary;
 use Filament\Widgets\ChartWidget;
 
@@ -53,7 +54,7 @@ class PemasukanPengeluaranTrendChart extends ChartWidget
 
     protected function getData(): array
     {
-        $rows = FinanceSummary::lastMonthsTotals(6);
+        $rows = FinanceSummary::lastMonthsTotals(6, FinanceScope::all());
         $labels = array_column($rows, 'month');
         $toJt = static fn (float $v): float => round($v / 1_000_000, 2);
         $income = array_map(fn (array $r): float => $toJt((float) $r['income']), $rows);

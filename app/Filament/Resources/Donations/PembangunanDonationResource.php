@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Donations;
 
 use App\Filament\Clusters\Keuangan\KeuanganCluster;
+use App\Filament\Concerns\ChecksKeuanganPembangunanAccess;
 use App\Filament\Resources\Donations\Concerns\BelongsToFixedDonationCategory;
 use App\Filament\Resources\Donations\Pages\Pembangunan\CreatePembangunanDonation;
 use App\Filament\Resources\Donations\Pages\Pembangunan\EditPembangunanDonation;
@@ -15,6 +16,7 @@ use Filament\Support\Icons\Heroicon;
 class PembangunanDonationResource extends Resource
 {
     use BelongsToFixedDonationCategory;
+    use ChecksKeuanganPembangunanAccess;
 
     protected static ?string $model = Donation::class;
 

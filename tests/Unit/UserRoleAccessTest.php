@@ -14,7 +14,7 @@ class UserRoleAccessTest extends TestCase
 {
     public function test_panel_roles_are_defined(): void
     {
-        $this->assertSame(['admin', 'cms', 'finance'], UserRole::panelRoles());
+        $this->assertSame(['admin', 'cms', 'finance', 'construction'], UserRole::panelRoles());
     }
 
     public function test_cms_user_can_access_cms_and_notifikasi_only(): void
@@ -36,6 +36,21 @@ class UserRoleAccessTest extends TestCase
         $this->assertFalse(CmsCluster::canAccess());
         $this->assertFalse(NotifikasiCluster::canAccess());
         $this->assertTrue(KeuanganCluster::canAccess());
+        $this->assertTrue(UserRole::canAccessKeuanganUmum($user));
+        $this->assertTrue(UserRole::canAccessKeuanganPembangunan($user));
+        $this->assertFalse(KelolaAkunCluster::canAccess());
+    }
+
+    public function test_construction_user_can_access_keuangan_pembangunan_only(): void
+    {
+        $user = new User(['role' => UserRole::CONSTRUCTION]);
+        $this->actingAs($user);
+
+        $this->assertFalse(CmsCluster::canAccess());
+        $this->assertFalse(NotifikasiCluster::canAccess());
+        $this->assertTrue(KeuanganCluster::canAccess());
+        $this->assertFalse(UserRole::canAccessKeuanganUmum($user));
+        $this->assertTrue(UserRole::canAccessKeuanganPembangunan($user));
         $this->assertFalse(KelolaAkunCluster::canAccess());
     }
 
@@ -47,6 +62,8 @@ class UserRoleAccessTest extends TestCase
         $this->assertTrue(CmsCluster::canAccess());
         $this->assertTrue(NotifikasiCluster::canAccess());
         $this->assertTrue(KeuanganCluster::canAccess());
+        $this->assertTrue(UserRole::canAccessKeuanganUmum($user));
+        $this->assertTrue(UserRole::canAccessKeuanganPembangunan($user));
         $this->assertTrue(KelolaAkunCluster::canAccess());
     }
 
@@ -62,10 +79,12 @@ class UserRoleAccessTest extends TestCase
     {
         $cms = new User(['role' => UserRole::CMS]);
         $finance = new User(['role' => UserRole::FINANCE]);
+        $construction = new User(['role' => UserRole::CONSTRUCTION]);
         $admin = new User(['role' => UserRole::ADMIN]);
 
         $cmsHint = UserRole::dashboardWelcomeHint($cms);
         $financeHint = UserRole::dashboardWelcomeHint($finance);
+        $constructionHint = UserRole::dashboardWelcomeHint($construction);
         $adminHint = UserRole::dashboardWelcomeHint($admin);
 
         $this->assertStringContainsString('konten website', $cmsHint);
@@ -75,6 +94,9 @@ class UserRoleAccessTest extends TestCase
         $this->assertStringContainsString('keuangan', $financeHint);
         $this->assertStringNotContainsString('konten website', $financeHint);
         $this->assertStringNotContainsString('notifikasi', $financeHint);
+
+        $this->assertStringContainsString('pembangunan', $constructionHint);
+        $this->assertStringNotContainsString('konten website', $constructionHint);
 
         $this->assertStringContainsString('konten website', $adminHint);
         $this->assertStringContainsString('keuangan', $adminHint);

@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Donation;
+use App\Support\FinanceScope;
 use App\Support\FinanceSummary;
 use Filament\Widgets\ChartWidget;
 
@@ -23,7 +24,7 @@ class PemasukanPerKategoriChart extends ChartWidget
 
     protected function getData(): array
     {
-        $by = FinanceSummary::incomeByCategory();
+        $by = FinanceSummary::incomeByCategory(FinanceScope::all());
         $labels = [];
         $data = [];
         foreach (Donation::categoryOptions() as $key => $label) {
@@ -39,7 +40,6 @@ class PemasukanPerKategoriChart extends ChartWidget
                     'backgroundColor' => [
                         'rgb(234, 179, 8)',
                         'rgb(59, 130, 246)',
-                        'rgb(16, 185, 129)',
                     ],
                     'borderWidth' => 0,
                 ],

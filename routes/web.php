@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivitiesController;
-use App\Http\Controllers\Admin\AdminMessageController;
+use App\Filament\Clusters\Cms\Resources\ContactMessages\ContactMessageResource;
 use App\Http\Controllers\ArismaController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DonationController;
@@ -46,5 +46,6 @@ Route::get("/{$adminPanelPath}/sign-in", function () {
 })->name('admin.sign-in');
 
 Route::prefix($adminPanelPath)->middleware(['panel.entry', 'admin.role'])->group(function () {
-    Route::get('/messages', AdminMessageController::class)->name('admin.messages');
+    Route::get('/messages', fn () => redirect()->to(ContactMessageResource::getUrl('index')))
+        ->name('admin.messages');
 });

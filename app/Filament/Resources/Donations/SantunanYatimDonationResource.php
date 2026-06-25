@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Donations;
 
 use App\Filament\Clusters\Keuangan\KeuanganCluster;
+use App\Filament\Concerns\ChecksKeuanganUmumAccess;
 use App\Filament\Resources\Donations\Concerns\BelongsToFixedDonationCategory;
 use App\Filament\Resources\Donations\Pages\SantunanYatim\CreateSantunanYatimDonation;
 use App\Filament\Resources\Donations\Pages\SantunanYatim\EditSantunanYatimDonation;
@@ -15,6 +16,7 @@ use Filament\Support\Icons\Heroicon;
 class SantunanYatimDonationResource extends Resource
 {
     use BelongsToFixedDonationCategory;
+    use ChecksKeuanganUmumAccess;
 
     protected static ?string $model = Donation::class;
 

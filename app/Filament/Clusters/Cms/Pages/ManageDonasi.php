@@ -5,6 +5,7 @@ namespace App\Filament\Clusters\Cms\Pages;
 use App\Filament\Clusters\Cms\CmsPage;
 use App\Filament\Clusters\Cms\DonationPageContentForm;
 use App\Models\DonationPageContent;
+use App\Support\Rupiah;
 use App\Support\CmsPublishedDefaults;
 use App\Support\PublicPageCache;
 use Filament\Actions\Action;
@@ -100,7 +101,7 @@ class ManageDonasi extends CmsPage
                 ->filter(fn ($row): bool => is_array($row))
                 ->map(fn (array $row): array => [
                     ...$row,
-                    'goal_amount' => max(1, (int) ($row['goal_amount'] ?? 1)),
+                    'goal_amount' => max(1, Rupiah::parse((string) ($row['goal_amount'] ?? 1))),
                 ])
                 ->values()
                 ->all();
@@ -121,7 +122,7 @@ class ManageDonasi extends CmsPage
                 ->map(fn (array $row): array => [
                     'key' => (string) ($row['key'] ?? ''),
                     'title' => (string) ($row['title'] ?? ''),
-                    'goal_amount' => max(1, (int) ($row['goal_amount'] ?? 1)),
+                    'goal_amount' => max(1, Rupiah::parse((string) ($row['goal_amount'] ?? 1))),
                 ])
                 ->filter(fn (array $row): bool => $row['key'] !== '')
                 ->values()

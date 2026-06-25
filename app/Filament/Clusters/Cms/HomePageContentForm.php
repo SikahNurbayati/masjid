@@ -2,6 +2,7 @@
 
 namespace App\Filament\Clusters\Cms;
 
+use App\Filament\Forms\MoneyTextInput;
 use App\Support\CmsImageUploadDefaults;
 use App\Support\HomepageActivityCatalog;
 use Filament\Forms\Components\FileUpload;
@@ -192,11 +193,13 @@ final class HomePageContentForm
                     TextInput::make('construction_kicker')->label('Teks kecil di atas judul')->maxLength(80),
                     TextInput::make('construction_heading')->label('Judul blok')->maxLength(200),
                     Textarea::make('construction_total_caption')->label('Teks di bawah nominal')->rows(2)->columnSpanFull(),
-                    TextInput::make('construction_goal_amount')
-                        ->label('Target nominal (Rp, angka saja)')
-                        ->numeric()
-                        ->minValue(1)
-                        ->helperText('Persentase = total terkumpul ÷ target (maks. 100%).'),
+                    MoneyTextInput::configure(
+                        TextInput::make('construction_goal_amount')
+                            ->label('Target nominal (Rp)')
+                            ->required()
+                            ->helperText('Pemisah ribuan memakai titik (contoh: 500.000.000). Persentase = total terkumpul ÷ target (maks. 100%).'),
+                        allowZero: false,
+                    ),
                     TextInput::make('construction_cta_label')->label('Label CTA')->maxLength(60),
                 ]),
             Section::make('Ajakan donasi')

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Donations\Tables;
 
 use App\Models\Donation;
+use App\Support\CmsStorage;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -48,6 +49,15 @@ class DonationsTable
                 : (Donation::paymentMethodOptions()[$state] ?? $state))
             ->toggleable();
 
+        $columns[] = TextColumn::make('receipt_path')
+            ->label('Bukti pembayaran')
+            ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Lihat' : '—')
+            ->url(fn (Donation $record): ?string => filled($record->receipt_path)
+                ? CmsStorage::publicUrl($record->receipt_path)
+                : null)
+            ->openUrlInNewTab()
+            ->color(fn (Donation $record): string => filled($record->receipt_path) ? 'primary' : 'gray');
+
         $columns[] = TextColumn::make('phone')
             ->label('Telepon')
             ->searchable()
@@ -62,6 +72,9 @@ class DonationsTable
             SelectFilter::make('source')
                 ->label('Sumber')
                 ->options(Donation::sourceOptions()),
+            SelectFilter::make('payment_method')
+                ->label('Metode')
+                ->options(Donation::paymentMethodOptions()),
         ];
 
         if ($fixedCategory === null) {

@@ -10,7 +10,9 @@ use App\Filament\Clusters\Cms\Pages\ManageKegiatanJadwal;
 use App\Filament\Clusters\Cms\Pages\ManageProfilSejarah;
 use App\Filament\Clusters\Keuangan\KeuanganCluster;
 use App\Filament\Clusters\Keuangan\Pages\KeuanganRingkasan;
+use App\Filament\Clusters\Keuangan\Pages\PembangunanRingkasan;
 use App\Filament\Clusters\Keuangan\Pages\SaldoKeuangan;
+use App\Filament\Clusters\Keuangan\Resources\ConstructionExpenses\ConstructionExpenseResource;
 use App\Filament\Clusters\Keuangan\Resources\Expenses\ExpenseResource;
 use App\Filament\Clusters\KelolaAkun\KelolaAkunCluster;
 use App\Filament\Clusters\KelolaAkun\Resources\PanelUsers\PanelUserResource;
@@ -90,17 +92,19 @@ final class PanelOverviewSections
         return self::buildSection(
             key: 'keuangan',
             title: 'Keuangan',
-            description: 'Pemasukan, pengeluaran, dan laporan',
+            description: 'Infaq, santunan, pembangunan, dan pengeluaran',
             icon: Heroicon::OutlinedBanknotes,
             color: 'success',
             clusterUrl: KeuanganCluster::getUrl(),
             items: [
-                [KeuanganRingkasan::class, 'Ringkasan', 'Grafik dan statistik keuangan'],
-                [SaldoKeuangan::class, 'Saldo', 'Posisi saldo terkini'],
+                [KeuanganRingkasan::class, 'Ringkasan', 'Grafik dan statistik keuangan masjid'],
+                [PembangunanRingkasan::class, 'Ringkasan pembangunan', 'Statistik dan export rekap pembangunan'],
+                [SaldoKeuangan::class, 'Saldo', 'Posisi saldo infaq, santunan, dan pembangunan'],
                 [InfaqDonationResource::class, 'Infaq', 'Data donasi infaq'],
                 [SantunanYatimDonationResource::class, 'Santunan yatim', 'Donasi santunan yatim'],
-                [PembangunanDonationResource::class, 'Pembangunan', 'Donasi pembangunan masjid'],
-                [ExpenseResource::class, 'Pengeluaran', 'Catat pengeluaran operasional'],
+                [PembangunanDonationResource::class, 'Pembangunan', 'Data donasi kategori pembangunan'],
+                [ExpenseResource::class, 'Pengeluaran operasional', 'Catat pengeluaran operasional masjid'],
+                [ConstructionExpenseResource::class, 'Pengeluaran pembangunan', 'Pengeluaran khusus proyek pembangunan'],
             ],
         );
     }
@@ -195,6 +199,10 @@ final class PanelOverviewSections
 
     private static function canAccessClass(string $class): bool
     {
+        if (method_exists($class, 'shouldRegisterNavigation') && ! $class::shouldRegisterNavigation()) {
+            return false;
+        }
+
         if (method_exists($class, 'canAccess')) {
             return $class::canAccess();
         }

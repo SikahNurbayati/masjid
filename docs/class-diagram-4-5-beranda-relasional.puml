@@ -1,0 +1,134 @@
+@startuml ClassDiagram-4-5-Beranda-Relasional
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam dpi 180
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam classFontSize 9
+skinparam classAttributeFontSize 8
+left to right direction
+
+title Class Diagram — CMS Beranda (Section Relasional)\n(Gambar 4.5)
+
+class "ActivitiesPageContent\n(activities_page_contents)" as ActivitiesPageContent <<Singleton>> {
+  - id : bigint
+  - routine_programs : json
+  - holiday_events : json
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + instance() : ActivitiesPageContent
+}
+
+class "HomeActivitySection\n(home_activity_sections)" as HomeActivitySection <<Singleton>> {
+  - id : bigint
+  - kicker : string
+  - heading : string
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + instance() : HomeActivitySection
+  + items() : HasMany
+}
+
+class "HomeActivityItem\n(home_activity_items)" as HomeActivityItem <<Entity>> {
+  - id : bigint
+  - home_activity_section_id : bigint {FK}
+  - sort_order : int
+  - activity_type : string
+  - image : string
+  - title : string
+  - description : text
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + section() : BelongsTo
+}
+
+class "HomeSupportSection\n(home_support_sections)" as HomeSupportSection <<Singleton>> {
+  - id : bigint
+  - kicker : string
+  - heading : string
+  - side_image : string
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + instance() : HomeSupportSection
+  + cards() : HasMany
+}
+
+class "HomeSupportCard\n(home_support_cards)" as HomeSupportCard <<Entity>> {
+  - id : bigint
+  - home_support_section_id : bigint {FK}
+  - sort_order : int
+  - image : string
+  - title : string
+  - description : text
+  - cta_label : string
+  - cta_link : string
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + section() : BelongsTo
+}
+
+class "HomeEventSection\n(home_event_sections)" as HomeEventSection <<Singleton>> {
+  - id : bigint
+  - kicker : string
+  - heading : string
+  - side_image : string
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + instance() : HomeEventSection
+  + events() : HasMany
+}
+
+class "HomeUpcomingEvent\n(home_upcoming_events)" as HomeUpcomingEvent <<Entity>> {
+  - id : bigint
+  - home_event_section_id : bigint {FK}
+  - sort_order : int
+  - title : string
+  - starts_at : datetime
+  - summary : text
+  - created_at : datetime
+  - updated_at : datetime
+  --
+  + section() : BelongsTo
+}
+
+' Tiga baris: section (tengah) → item (kanan)
+HomeActivitySection -[hidden]down- HomeSupportSection
+HomeSupportSection -[hidden]down- HomeEventSection
+HomeActivityItem -[hidden]down- HomeSupportCard
+HomeSupportCard -[hidden]down- HomeUpcomingEvent
+HomeActivitySection -[hidden]right- HomeActivityItem
+HomeSupportSection -[hidden]right- HomeSupportCard
+HomeEventSection -[hidden]right- HomeUpcomingEvent
+
+ActivitiesPageContent -[hidden]right- HomeActivitySection
+ActivitiesPageContent -[hidden]down- HomeEventSection
+
+HomeActivitySection "1" -right-* "0..*" HomeActivityItem : berisi
+HomeSupportSection "1" -right-* "0..*" HomeSupportCard : berisi
+HomeEventSection "1" -right-* "0..*" HomeUpcomingEvent : berisi
+
+ActivitiesPageContent ..> HomeActivitySection : integrasi\ngrid kegiatan
+ActivitiesPageContent ..> HomeEventSection : integrasi\nagenda terdekat
+
+note bottom of HomeActivityItem
+  Tabel masih ada di DB.
+  Grid kegiatan beranda di runtime
+  diambil dari ActivitiesPageContent
+  (flag show_on_homepage).
+end note
+
+note bottom of HomeUpcomingEvent
+  Tabel masih ada di DB.
+  Agenda terdekat dihitung otomatis
+  dari jadwal ActivitiesPageContent.
+end note
+
+@enduml

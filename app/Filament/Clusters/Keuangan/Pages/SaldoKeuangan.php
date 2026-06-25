@@ -3,7 +3,9 @@
 namespace App\Filament\Clusters\Keuangan\Pages;
 
 use App\Filament\Clusters\Keuangan\KeuanganPage;
+use App\Filament\Concerns\ChecksKeuanganUmumAccess;
 use App\Models\Donation;
+use App\Support\FinanceScope;
 use App\Support\FinanceSummary;
 use BackedEnum;
 use Filament\Schemas\Components\Callout;
@@ -18,6 +20,8 @@ use Illuminate\Support\Number;
 
 class SaldoKeuangan extends KeuanganPage
 {
+    use ChecksKeuanganUmumAccess;
+
     protected static ?string $title = 'Sisa & rekapitulasi';
 
     protected static ?string $navigationLabel = 'Sisa (saldo)';
@@ -37,10 +41,12 @@ class SaldoKeuangan extends KeuanganPage
 
     public function mount(): void
     {
-        $this->totalIncome = FinanceSummary::totalIncome();
-        $this->totalExpense = FinanceSummary::totalExpenses();
-        $this->balance = FinanceSummary::balance();
-        $this->incomeByCategory = FinanceSummary::incomeByCategory();
+        $scope = FinanceScope::all();
+
+        $this->totalIncome = FinanceSummary::totalIncome($scope);
+        $this->totalExpense = FinanceSummary::totalExpenses($scope);
+        $this->balance = FinanceSummary::balance($scope);
+        $this->incomeByCategory = FinanceSummary::incomeByCategory($scope);
     }
 
     public function content(Schema $schema): Schema
@@ -60,7 +66,7 @@ class SaldoKeuangan extends KeuanganPage
                                         Text::make(fn (): string => Number::currency($this->totalIncome, 'IDR', 'id'))
                                             ->size(TextSize::Large)
                                             ->weight(FontWeight::Bold),
-                                        Text::make('Semua kategori infaq, pembangunan, dan santunan yatim.')
+                                        Text::make('Semua kategori donasi termasuk pembangunan.')
                                             ->color('gray')
                                             ->size(TextSize::Small),
                                     ]),
@@ -71,7 +77,7 @@ class SaldoKeuangan extends KeuanganPage
                                         Text::make(fn (): string => Number::currency($this->totalExpense, 'IDR', 'id'))
                                             ->size(TextSize::Large)
                                             ->weight(FontWeight::Bold),
-                                        Text::make('Dari menu Pengeluaran.')
+                                        Text::make('Operasional masjid dan pembangunan.')
                                             ->color('gray')
                                             ->size(TextSize::Small),
                                     ]),
@@ -99,7 +105,7 @@ class SaldoKeuangan extends KeuanganPage
                     ]),
 
                 Callout::make('Rincian transaksi')
-                    ->description('Untuk melihat daftar lengkap setiap entri, buka menu Infaq, Pembangunan, Santunan yatim, atau Pengeluaran di atas.')
+                    ->description('Untuk melihat daftar lengkap setiap entri, buka menu Infaq, Santunan yatim, Pembangunan, atau Pengeluaran di atas.')
                     ->icon(Heroicon::OutlinedInformationCircle)
                     ->info(),
             ]);

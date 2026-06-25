@@ -2,18 +2,10 @@
 
 namespace App\Filament\Resources\Donations\Pages\SantunanYatim;
 
+use App\Filament\Pages\Resource\ListRecordsPage;
 use App\Filament\Resources\Donations\SantunanYatimDonationResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ListRecords;
 
-class ListSantunanYatimDonations extends ListRecords
+class ListSantunanYatimDonations extends ListRecordsPage
 {
     protected static string $resource = SantunanYatimDonationResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            CreateAction::make(),
-        ];
-    }
 }

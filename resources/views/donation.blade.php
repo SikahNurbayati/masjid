@@ -12,6 +12,16 @@
 			@if(session('status'))
 				<div class="don2-alert" role="alert">{{ session('status') }}</div>
 			@endif
+			@if($errors->any())
+				<div class="don2-alert don2-alert--error" role="alert">
+					<strong>Form belum lengkap.</strong>
+					<ul class="don2-alert-list">
+						@foreach($errors->all() as $error)
+							<li>{{ $error }}</li>
+						@endforeach
+					</ul>
+				</div>
+			@endif
 
 			<div class="don2-stack">
 				<div class="don2-intro">
@@ -66,17 +76,17 @@
 							<div class="don2-grid">
 								<div class="don2-field">
 									<label>Nama Lengkap</label>
-									<input type="text" name="full_name" value="{{ old('full_name') }}" placeholder="Nama lengkap">
+									<input type="text" name="full_name" value="{{ old('full_name') }}" placeholder="Nama lengkap" required>
 									@error('full_name')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 								<div class="don2-field">
 									<label>Nomor HP</label>
-									<input type="text" name="phone" value="{{ old('phone') }}" placeholder="08xxxxxxxxxx">
+									<input type="text" name="phone" value="{{ old('phone') }}">
 									@error('phone')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 								<div class="don2-field don2-field--full">
 									<label>Alamat</label>
-									<input type="text" name="address" value="{{ old('address') }}" placeholder="Opsional">
+									<input type="text" name="address" value="{{ old('address') }}">
 									@error('address')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 								<div class="don2-field">
@@ -86,7 +96,7 @@
 								</div>
 								<div class="don2-field">
 									<label>Kategori</label>
-									<select name="category" id="donation-category">
+									<select name="category" id="donation-category" required>
 										@foreach($cats as $cat)
 											@php($catKey = $cat['key'] ?? '')
 											<option value="{{ $catKey }}" @selected(old('category', $cats[0]['key'] ?? '') === $catKey)>{{ $cat['title'] ?? $catKey }}</option>
@@ -96,7 +106,7 @@
 								</div>
 								<div class="don2-field">
 									<label>Metode Pembayaran</label>
-									<select name="payment_method" id="payment_method">
+									<select name="payment_method" id="payment_method" required>
 										@foreach(($paymentMethods ?? []) as $pm)
 											<option value="{{ $pm['key'] }}" {{ old('payment_method')===$pm['key']?'selected':'' }}>{{ $pm['label'] }}</option>
 										@endforeach
@@ -104,11 +114,11 @@
 									@error('payment_method')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
 								<div class="don2-field don2-field--full">
-									<label for="donation-receipt">Bukti Transfer</label>
-									<label class="don2-file" for="donation-receipt">
+									<label for="donation-receipt">Bukti Transfer <span class="don2-req">*</span></label>
+									<label class="don2-file @error('receipt') is-invalid @enderror" for="donation-receipt" id="donation-receipt-wrap">
 										<span class="don2-file-btn">Pilih berkas</span>
 										<span class="don2-file-name" id="donation-receipt-name">Belum ada file dipilih</span>
-										<input type="file" name="receipt" id="donation-receipt" class="don2-file-input" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf">
+										<input type="file" name="receipt" id="donation-receipt" class="don2-file-input" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required>
 									</label>
 									@error('receipt')<div class="don2-err">{{ $message }}</div>@enderror
 								</div>
@@ -126,12 +136,20 @@
 							</div>
 							<div class="don2-pay-list">
 								@foreach(($paymentMethods ?? []) as $pm)
+									@php($payLabel = (string) ($pm['label'] ?? ''))
+									@php($accountToCopy = str_contains($payLabel, ' - ') ? trim(\Illuminate\Support\Str::afterLast($payLabel, ' - ')) : '')
 									<div class="don2-pay-item">
 										<div>
 											<div class="don2-pay-label">{{ $pm['label'] }}</div>
 											<div class="don2-pay-sub">{{ $pm['account'] }}</div>
 										</div>
-										<button type="button" class="don2-copy" onclick="copyText('{{ $pm['label'] }}')">Copy</button>
+										<button
+											type="button"
+											class="don2-copy"
+											data-copy="{{ $accountToCopy }}"
+											onclick="copyAccountNumber(this)"
+											@disabled($accountToCopy === '')
+										>Copy</button>
 									</div>
 								@endforeach
 							</div>
@@ -141,6 +159,8 @@
 			</div>
 		</div>
 	</section>
+
+	<div id="don2-toast" class="don2-toast" role="status" aria-live="polite" hidden></div>
 
 	<style>
 		.don2-page{
@@ -155,6 +175,20 @@
 			color:#14532d;
 			border-radius:14px;
 			padding:.85rem 1rem;
+		}
+		.don2-alert--error{
+			background:#fef2f2;
+			border-color:#fecaca;
+			color:#991b1b;
+		}
+		.don2-alert-list{
+			margin:.45rem 0 0;
+			padding-left:1.1rem;
+		}
+		.don2-alert-list li{ margin:.15rem 0; }
+		.don2-file.is-invalid{
+			border-color:#f87171;
+			background:#fff1f2;
 		}
 
 		.don2-stack{
@@ -375,6 +409,7 @@
 			box-shadow: 0 0 0 4px rgba(172,148,84,.12);
 		}
 		.don2-err{ margin-top:.35rem; font-size:.82rem; color:#b91c1c; }
+		.don2-req{ color:#b91c1c; }
 		.don2-actions{
 			margin-top:.95rem;
 			display:flex;
@@ -453,6 +488,42 @@
 			transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
 		}
 		.don2-copy:hover{ background:rgba(17,24,39,.06); border-color:rgba(172,148,84,.24); transform: translateY(-1px); }
+		.don2-copy:disabled{
+			opacity:.45;
+			cursor:not-allowed;
+			transform:none;
+		}
+		.don2-copy.is-copied{
+			background:rgba(22,101,52,.10);
+			border-color:rgba(22,101,52,.22);
+			color:#166534;
+		}
+
+		.don2-toast{
+			position:fixed;
+			left:50%;
+			bottom:1.5rem;
+			transform:translateX(-50%) translateY(12px);
+			z-index:9999;
+			max-width:min(92vw, 22rem);
+			padding:.65rem 1rem;
+			border-radius:12px;
+			background:#166534;
+			color:#fff;
+			font-size:.84rem;
+			font-weight:500;
+			line-height:1.45;
+			text-align:center;
+			box-shadow:0 12px 32px rgba(17,24,39,.18);
+			opacity:0;
+			pointer-events:none;
+			transition:opacity 180ms ease, transform 180ms ease;
+		}
+		.don2-toast.is-visible{
+			opacity:1;
+			transform:translateX(-50%) translateY(0);
+		}
+		.don2-toast--error{ background:#991b1b; }
 
 		@media (max-width: 1000px){
 			.don2-page{ padding:2.75rem 0; }
@@ -493,29 +564,96 @@
 			}
 		}
 
-		async function copyText(text){
+		let don2ToastTimer = null;
+
+		function showDon2Toast(message, type){
+			const toast = document.getElementById('don2-toast');
+			if (!toast) return;
+
+			clearTimeout(don2ToastTimer);
+			toast.textContent = message;
+			toast.hidden = false;
+			toast.classList.toggle('don2-toast--error', type === 'error');
+			toast.classList.add('is-visible');
+
+			don2ToastTimer = setTimeout(() => {
+				toast.classList.remove('is-visible');
+				setTimeout(() => { toast.hidden = true; }, 180);
+			}, 2200);
+		}
+
+		async function writeClipboard(text){
 			try{
 				await navigator.clipboard.writeText(text);
+				return true;
 			}catch(e){
-				// fallback
 				const t = document.createElement('textarea');
 				t.value = text;
+				t.setAttribute('readonly', '');
+				t.style.position = 'fixed';
+				t.style.left = '-9999px';
 				document.body.appendChild(t);
 				t.select();
-				document.execCommand('copy');
+				const ok = document.execCommand('copy');
 				document.body.removeChild(t);
+				return ok;
 			}
 		}
 
+		async function copyAccountNumber(button){
+			const text = (button.getAttribute('data-copy') || '').trim();
+			if (!text){
+				showDon2Toast('Tidak ada nomor rekening untuk disalin', 'error');
+				return;
+			}
+
+			const ok = await writeClipboard(text);
+			if (!ok){
+				showDon2Toast('Gagal menyalin nomor rekening', 'error');
+				return;
+			}
+
+			showDon2Toast('Nomor rekening berhasil disalin');
+			const original = button.textContent;
+			button.textContent = 'Tersalin';
+			button.classList.add('is-copied');
+			setTimeout(() => {
+				button.textContent = original;
+				button.classList.remove('is-copied');
+			}, 1600);
+		}
+
 		(function init(){
+			const form = document.querySelector('.don2-form');
 			const receiptInput = document.getElementById('donation-receipt');
+			const receiptWrap = document.getElementById('donation-receipt-wrap');
 			const receiptName = document.getElementById('donation-receipt-name');
+
+			if (form && receiptInput) {
+				form.addEventListener('submit', (event) => {
+					const hasReceipt = receiptInput.files && receiptInput.files.length > 0;
+					if (! hasReceipt) {
+						event.preventDefault();
+						receiptInput.setCustomValidity('Unggah bukti transfer terlebih dahulu.');
+						receiptWrap?.classList.add('is-invalid');
+						receiptInput.reportValidity();
+						receiptWrap?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+						return;
+					}
+
+					receiptInput.setCustomValidity('');
+					receiptWrap?.classList.remove('is-invalid');
+				});
+			}
+
 			if(receiptInput && receiptName){
 				receiptInput.addEventListener('change', () => {
 					const file = receiptInput.files && receiptInput.files[0];
 					if(file){
 						receiptName.textContent = file.name;
 						receiptName.classList.add('is-selected');
+						receiptInput.setCustomValidity('');
+						receiptWrap?.classList.remove('is-invalid');
 					}else{
 						receiptName.textContent = 'Belum ada file dipilih';
 						receiptName.classList.remove('is-selected');

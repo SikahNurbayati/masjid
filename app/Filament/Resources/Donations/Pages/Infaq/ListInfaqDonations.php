@@ -2,18 +2,10 @@
 
 namespace App\Filament\Resources\Donations\Pages\Infaq;
 
+use App\Filament\Pages\Resource\ListRecordsPage;
 use App\Filament\Resources\Donations\InfaqDonationResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ListRecords;
 
-class ListInfaqDonations extends ListRecords
+class ListInfaqDonations extends ListRecordsPage
 {
     protected static string $resource = InfaqDonationResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            CreateAction::make(),
-        ];
-    }
 }

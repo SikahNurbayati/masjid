@@ -35,7 +35,7 @@ class DonationController extends Controller
 
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:50'],
+            'phone' => ['nullable', 'string', 'max:50'],
             'address' => ['nullable', 'string', 'max:500'],
             'category' => ['required', Rule::in($categoryKeys)],
             'amount' => [
@@ -49,17 +49,24 @@ class DonationController extends Controller
                 },
             ],
             'payment_method' => ['required', 'string', 'max:100', Rule::in($paymentKeys)],
-            'receipt' => ['nullable', 'file', 'max:'.CmsImageUploadDefaults::IMAGE_MAX_KB_DEFAULT, 'mimes:jpg,jpeg,png,pdf'],
+            'receipt' => ['required', 'file', 'max:'.CmsImageUploadDefaults::IMAGE_MAX_KB_DEFAULT, 'mimes:jpg,jpeg,png,pdf'],
+        ], [
+            'receipt.required' => 'Unggah bukti transfer terlebih dahulu.',
+            'receipt.file' => 'Bukti transfer harus berupa file.',
+            'receipt.mimes' => 'Bukti transfer hanya boleh JPG, PNG, atau PDF.',
         ]);
 
-        $receiptPath = null;
-        if ($request->hasFile('receipt')) {
-            $receiptPath = $request->file('receipt')->store('receipts', 'public');
+        if (! $request->hasFile('receipt')) {
+            return back()
+                ->withErrors(['receipt' => 'Unggah bukti transfer terlebih dahulu.'])
+                ->withInput();
         }
+
+        $receiptPath = $request->file('receipt')->store('receipts', 'public');
 
         Donation::create([
             'full_name' => $validated['full_name'],
-            'phone' => $validated['phone'],
+            'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
             'category' => $validated['category'],
             'amount' => Rupiah::parse((string) $validated['amount']),
