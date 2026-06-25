@@ -3,11 +3,11 @@
 namespace App\Filament\Clusters\KelolaAkun\Resources\PanelUsers\Pages;
 
 use App\Filament\Clusters\KelolaAkun\Resources\PanelUsers\PanelUserResource;
+use App\Filament\Pages\Resource\EditRecordPage;
 use App\Support\PanelUserAccess;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditPanelUser extends EditRecord
+class EditPanelUser extends EditRecordPage
 {
     protected static string $resource = PanelUserResource::class;
 
@@ -19,7 +19,7 @@ class EditPanelUser extends EditRecord
         );
     }
 
-    protected function getHeaderActions(): array
+    protected function getResourceHeaderActions(): array
     {
         return [
             DeleteAction::make()

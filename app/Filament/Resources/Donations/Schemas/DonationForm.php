@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Donations\Schemas;
 use App\Filament\Forms\MoneyTextInput;
 use App\Models\Donation;
 use App\Support\CmsImageUploadDefaults;
-use App\Support\Rupiah;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -37,8 +36,7 @@ class DonationForm
 
                 TextInput::make('phone')
                     ->label('Nomor telepon')
-                    ->tel()
-                    ->required(),
+                    ->tel(),
 
                 TextInput::make('address')
                     ->label('Alamat lengkap'),
@@ -48,18 +46,12 @@ class DonationForm
                 MoneyTextInput::configure(
                     TextInput::make('amount')
                         ->label('Jumlah (Rp)')
-                        ->default(Rupiah::format(0))
-                        ->required()
-                        ->helperText('Gunakan 0 hanya bila belum ada nominal pasti; disarankan mengisi nominal riil. Pemisah ribuan memakai titik (contoh: 1.500.000).'),
+                        ->required(),
                     allowZero: true,
                 ),
 
-                Select::make('source')
-                    ->label('Sumber entri')
-                    ->options(Donation::sourceOptions())
-                    ->default(Donation::SOURCE_ADMIN)
-                    ->required()
-                    ->helperText('Pilih “Website” bila data berasal dari form publik; “Input manual admin” untuk pemasukan di luar website.'),
+                Hidden::make('source')
+                    ->default(Donation::SOURCE_ADMIN),
 
                 Select::make('payment_method')
                     ->label('Metode pembayaran')

@@ -6,6 +6,7 @@ use App\Models\Donation;
 use App\Models\Expense;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class FinanceMonthlyExport
@@ -37,15 +38,16 @@ final class FinanceMonthlyExport
     /**
      * @return array{start: Carbon, end: Carbon, label: string}
      */
-    public static function resolvePeriod(string $period, ?string $monthFrom = null, ?string $monthTo = null): array
+    public static function resolvePeriod(string $period, ?string $monthFrom = null, ?string $monthTo = null, ?FinanceScope $scope = null): array
     {
+        $scope ??= FinanceScope::masjid();
         $end = Carbon::now()->endOfMonth();
 
         return match ($period) {
             self::PERIOD_LAST_1 => self::lastMonthsPeriod(1, $end),
             self::PERIOD_LAST_2 => self::lastMonthsPeriod(2, $end),
             self::PERIOD_LAST_6 => self::lastMonthsPeriod(6, $end),
-            self::PERIOD_ALL => self::allDataPeriod($end),
+            self::PERIOD_ALL => self::allDataPeriod($end, $scope),
             self::PERIOD_CUSTOM => self::customPeriod($monthFrom, $monthTo, $end),
             default => self::lastMonthsPeriod(1, $end),
         };
@@ -61,15 +63,16 @@ final class FinanceMonthlyExport
      *     cumulative_balance: float
      * }>
      */
-    public static function monthlySummaryRows(Carbon $rangeStart, Carbon $rangeEnd): array
+    public static function monthlySummaryRows(Carbon $rangeStart, Carbon $rangeEnd, ?FinanceScope $scope = null): array
     {
+        $scope ??= FinanceScope::masjid();
         $months = self::monthsBetween($rangeStart, $rangeEnd);
         $rows = [];
 
         foreach ($months as $monthStart) {
             $monthEnd = $monthStart->copy()->endOfMonth();
-            $income = self::sumIncomeBetween($monthStart, $monthEnd);
-            $expense = self::sumExpenseBetween($monthStart, $monthEnd);
+            $income = self::sumIncomeBetween($monthStart, $monthEnd, $scope);
+            $expense = self::sumExpenseBetween($monthStart, $monthEnd, $scope);
             $cumulativeEnd = $monthEnd->copy()->endOfDay();
 
             $rows[] = [
@@ -78,7 +81,7 @@ final class FinanceMonthlyExport
                 'income' => $income,
                 'expense' => $expense,
                 'net' => round($income - $expense, 2),
-                'cumulative_balance' => self::balanceThrough($cumulativeEnd),
+                'cumulative_balance' => self::balanceThrough($cumulativeEnd, $scope),
             ];
         }
 
@@ -88,9 +91,11 @@ final class FinanceMonthlyExport
     /**
      * @return Collection<int, Donation>
      */
-    public static function donationsInRange(Carbon $rangeStart, Carbon $rangeEnd): Collection
+    public static function donationsInRange(Carbon $rangeStart, Carbon $rangeEnd, ?FinanceScope $scope = null): Collection
     {
-        return Donation::query()
+        $scope ??= FinanceScope::masjid();
+
+        return $scope->donationsQuery()
             ->whereBetween('created_at', [$rangeStart->copy()->startOfDay(), $rangeEnd->copy()->endOfDay()])
             ->orderBy('created_at')
             ->get();
@@ -99,9 +104,11 @@ final class FinanceMonthlyExport
     /**
      * @return Collection<int, Expense>
      */
-    public static function expensesInRange(Carbon $rangeStart, Carbon $rangeEnd): Collection
+    public static function expensesInRange(Carbon $rangeStart, Carbon $rangeEnd, ?FinanceScope $scope = null): Collection
     {
-        return Expense::query()
+        $scope ??= FinanceScope::masjid();
+
+        return $scope->expensesQuery()
             ->whereBetween('expense_date', [$rangeStart->toDateString(), $rangeEnd->toDateString()])
             ->orderBy('expense_date')
             ->orderBy('id')
@@ -116,12 +123,14 @@ final class FinanceMonthlyExport
         array $summaryRows,
         Collection $donations,
         Collection $expenses,
+        ?FinanceScope $scope = null,
     ): string {
+        $scope ??= FinanceScope::masjid();
         $lines = [];
 
-        $lines[] = self::sectionTitle('REKAP KEUANGAN MASJID');
-        $lines[] = self::csvRow(['Periode', $periodLabel]);
-        $lines[] = self::csvRow(['Diekspor pada', now()->translatedFormat('d F Y H:i').' WIB']);
+        $lines[] = self::sectionTitle($scope->exportTitle());
+        $lines = array_merge($lines, self::metadataField('Periode', $periodLabel));
+        $lines = array_merge($lines, self::metadataField('Diekspor pada', now()->translatedFormat('d F Y H:i').' WIB'));
         $lines[] = self::blankRow();
 
         $donationsByMonth = $donations->groupBy(
@@ -133,7 +142,7 @@ final class FinanceMonthlyExport
 
         $lines = array_merge($lines, self::monthlySummarySection($summaryRows, $donationsByMonth, $expensesByMonth));
         $lines[] = self::blankRow();
-        $lines = array_merge($lines, self::incomeByCategorySection($donations));
+        $lines = array_merge($lines, self::incomeByCategorySection($donations, $scope));
         $lines[] = self::blankRow();
         $lines = array_merge($lines, self::donationDetailSection($donations));
         $lines[] = self::blankRow();
@@ -216,13 +225,13 @@ final class FinanceMonthlyExport
      * @param  Collection<int, Donation>  $donations
      * @return list<string>
      */
-    private static function incomeByCategorySection(Collection $donations): array
+    private static function incomeByCategorySection(Collection $donations, FinanceScope $scope): array
     {
         $lines = [];
         $lines[] = self::sectionTitle('PEMASUKAN PER KATEGORI');
         $lines[] = self::csvRow(['Kategori', 'Jumlah transaksi', 'Total (Rp)']);
 
-        $categoryOptions = Donation::categoryOptions();
+        $categoryOptions = self::categoryOptionsForScope($scope);
         $grouped = $donations->groupBy('category');
         $grandTotal = 0.0;
 
@@ -348,6 +357,17 @@ final class FinanceMonthlyExport
         return self::csvRow([$title]);
     }
 
+    /**
+     * @return list<string>
+     */
+    private static function metadataField(string $label, string $value): array
+    {
+        return [
+            self::csvRow([$label]),
+            self::csvRow([$value]),
+        ];
+    }
+
     private static function blankRow(): string
     {
         return '';
@@ -356,9 +376,10 @@ final class FinanceMonthlyExport
     /**
      * @return array<string, string> Y-m => "Januari 2026"
      */
-    public static function monthSelectOptions(): array
+    public static function monthSelectOptions(?FinanceScope $scope = null): array
     {
-        $start = self::earliestMonthStart();
+        $scope ??= FinanceScope::masjid();
+        $start = self::earliestMonthStart($scope);
         $end = Carbon::now()->startOfMonth();
         $options = [];
 
@@ -370,10 +391,13 @@ final class FinanceMonthlyExport
         return $options;
     }
 
-    public static function filenameForPeriod(Carbon $start, Carbon $end): string
+    public static function filenameForPeriod(Carbon $start, Carbon $end, ?FinanceScope $scope = null): string
     {
+        $scope ??= FinanceScope::masjid();
+
         return sprintf(
-            'rekap-keuangan-%s_%s.csv',
+            '%s-%s_%s.xlsx',
+            $scope->exportFilenamePrefix(),
             $start->format('Y-m'),
             $end->format('Y-m'),
         );
@@ -382,36 +406,39 @@ final class FinanceMonthlyExport
     /**
      * @param  array<string, mixed>  $state
      */
-    public static function streamDownloadFromFormState(array $state): StreamedResponse
+    public static function streamDownloadFromFormState(array $state, ?FinanceScope $scope = null): StreamedResponse
     {
+        $scope ??= FinanceScope::masjid();
         $period = (string) ($state['period'] ?? self::PERIOD_LAST_1);
 
         $resolved = self::resolvePeriod(
             $period,
             isset($state['month_from']) ? (string) $state['month_from'] : null,
             isset($state['month_to']) ? (string) $state['month_to'] : null,
+            scope: $scope,
         );
 
-        $summaryRows = self::monthlySummaryRows($resolved['start'], $resolved['end']);
-        $donations = self::donationsInRange($resolved['start'], $resolved['end']);
-        $expenses = self::expensesInRange($resolved['start'], $resolved['end']);
+        $summaryRows = self::monthlySummaryRows($resolved['start'], $resolved['end'], $scope);
+        $donations = self::donationsInRange($resolved['start'], $resolved['end'], $scope);
+        $expenses = self::expensesInRange($resolved['start'], $resolved['end'], $scope);
 
-        $csv = self::toCsv(
+        $spreadsheet = FinanceMonthlySpreadsheetExport::build(
             $resolved['label'],
             $summaryRows,
             $donations,
             $expenses,
+            $scope,
         );
 
-        $filename = self::filenameForPeriod($resolved['start'], $resolved['end']);
+        $filename = self::filenameForPeriod($resolved['start'], $resolved['end'], $scope);
 
         return response()->streamDownload(
-            static function () use ($csv): void {
-                echo $csv;
+            static function () use ($spreadsheet): void {
+                (new Xlsx($spreadsheet))->save('php://output');
             },
             $filename,
             [
-                'Content-Type' => 'text/csv; charset=UTF-8',
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             ],
         );
     }
@@ -451,9 +478,9 @@ final class FinanceMonthlyExport
     /**
      * @return array{start: Carbon, end: Carbon, label: string}
      */
-    private static function allDataPeriod(Carbon $end): array
+    private static function allDataPeriod(Carbon $end, FinanceScope $scope): array
     {
-        $start = self::earliestMonthStart();
+        $start = self::earliestMonthStart($scope);
 
         return [
             'start' => $start,
@@ -491,10 +518,12 @@ final class FinanceMonthlyExport
         ];
     }
 
-    private static function earliestMonthStart(): Carbon
+    private static function earliestMonthStart(?FinanceScope $scope = null): Carbon
     {
-        $donationAt = Donation::query()->min('created_at');
-        $expenseAt = Expense::query()->min('expense_date');
+        $scope ??= FinanceScope::masjid();
+
+        $donationAt = $scope->donationsQuery()->min('created_at');
+        $expenseAt = $scope->expensesQuery()->min('expense_date');
 
         $candidates = array_filter([
             $donationAt ? Carbon::parse($donationAt)->startOfMonth() : null,
@@ -525,31 +554,53 @@ final class FinanceMonthlyExport
         return $months;
     }
 
-    private static function sumIncomeBetween(Carbon $start, Carbon $end): float
+    private static function sumIncomeBetween(Carbon $start, Carbon $end, FinanceScope $scope): float
     {
-        return (float) Donation::query()
+        return (float) $scope->donationsQuery()
             ->whereBetween('created_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
             ->sum('amount');
     }
 
-    private static function sumExpenseBetween(Carbon $start, Carbon $end): float
+    private static function sumExpenseBetween(Carbon $start, Carbon $end, FinanceScope $scope): float
     {
-        return (float) Expense::query()
+        return (float) $scope->expensesQuery()
             ->whereBetween('expense_date', [$start->toDateString(), $end->toDateString()])
             ->sum('amount');
     }
 
-    private static function balanceThrough(Carbon $through): float
+    private static function balanceThrough(Carbon $through, FinanceScope $scope): float
     {
-        $income = (float) Donation::query()
+        $income = (float) $scope->donationsQuery()
             ->where('created_at', '<=', $through)
             ->sum('amount');
 
-        $expense = (float) Expense::query()
+        $expense = (float) $scope->expensesQuery()
             ->whereDate('expense_date', '<=', $through->toDateString())
             ->sum('amount');
 
         return round($income - $expense, 2);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function categoryOptionsForScope(FinanceScope $scope): array
+    {
+        if ($scope->isConstruction()) {
+            return [
+                Donation::CATEGORY_CONSTRUCTION => Donation::categoryOptions()[Donation::CATEGORY_CONSTRUCTION],
+            ];
+        }
+
+        if ($scope->isAll()) {
+            return Donation::categoryOptions();
+        }
+
+        return array_filter(
+            Donation::categoryOptions(),
+            static fn (string $label, string $key): bool => $key !== Donation::CATEGORY_CONSTRUCTION,
+            ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     private static function formatAmount(float $amount): string

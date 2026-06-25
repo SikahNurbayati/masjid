@@ -16,8 +16,20 @@
 				</div>
 			</div>
 
-			@if(session('status'))
-				<div class="contact-alert" role="alert">{{ session('status') }}</div>
+			@if(session('contact_sent'))
+				<div class="contact-alert" role="alert">Pesan Anda telah terkirim.</div>
+			@endif
+
+			@if(session('session_expired'))
+				<div class="contact-alert contact-alert--error" role="alert">
+					Sesi form sudah habis. Muat ulang halaman ini (Cmd+Shift+R), lalu kirim pesan lagi.
+				</div>
+			@endif
+
+			@if($errors->any())
+				<div class="contact-alert contact-alert--error" role="alert">
+					Form belum lengkap. Periksa field yang ditandai merah di bawah.
+				</div>
 			@endif
 
 			<div class="contact-grid">
@@ -53,22 +65,22 @@
 						<div class="contact-card-kicker">Message</div>
 						<div class="contact-card-title">Form Pesan</div>
 					</div>
-					<form action="{{ route('contact') }}" method="post" class="contact-form">
+					<form action="/contact" method="post" class="contact-form">
 						@csrf
 						<div class="contact-form-grid">
 							<div class="contact-field">
 								<label>Nama</label>
-								<input type="text" name="name" value="{{ old('name') }}" placeholder="Nama lengkap">
+								<input type="text" name="name" value="{{ old('name') }}" placeholder="Nama lengkap" required autocomplete="name">
 								@error('name')<div class="contact-err">{{ $message }}</div>@enderror
 							</div>
 							<div class="contact-field">
 								<label>Email</label>
-								<input type="email" name="email" value="{{ old('email') }}" placeholder="email@contoh.com">
+								<input type="email" name="email" value="{{ old('email') }}" placeholder="email@contoh.com" required autocomplete="email">
 								@error('email')<div class="contact-err">{{ $message }}</div>@enderror
 							</div>
 							<div class="contact-field contact-field--full">
 								<label>Pesan</label>
-								<textarea name="message" rows="6" placeholder="Tulis pesan Anda...">{{ old('message') }}</textarea>
+								<textarea name="message" rows="6" placeholder="Tulis pesan Anda..." required>{{ old('message') }}</textarea>
 								@error('message')<div class="contact-err">{{ $message }}</div>@enderror
 							</div>
 						</div>
@@ -115,6 +127,11 @@
 			padding:.85rem 1rem;
 			font-size:.9rem;
 		}
+		.contact-alert--error{
+			background:#fef2f2;
+			border-color:#fecaca;
+			color:#991b1b;
+		}
 
 		.contact-grid{ display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap:1.35rem; align-items:start; }
 		.contact-side{ display:flex; flex-direction:column; gap:1.15rem; }
@@ -136,9 +153,42 @@
 		.contact-item-k{ font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:rgba(46,39,32,.58); margin-bottom:.25rem; font-weight:500; }
 		.contact-item-v{ color:rgba(46,39,32,.82); font-size:.92rem; line-height:1.6; font-weight:400; }
 
-		.contact-quick{ margin-top:1.15rem; display:flex; flex-wrap:wrap; gap:.65rem; }
-		.contact-quick .btn{ padding:.55rem 1.05rem; font-size:.82rem; font-weight:500; }
-		.contact-quick .btn-outline{ border-width:1.5px; }
+		.contact-quick{ margin-top:1.15rem; display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; }
+		.contact-quick .btn,
+		.contact-actions .btn{
+			display:inline-flex;
+			align-items:center;
+			justify-content:center;
+			min-height:2.35rem;
+			padding:.55rem 1.15rem;
+			font-size:.84rem;
+			font-weight:500;
+			line-height:1;
+			box-shadow:none;
+			text-decoration:none;
+			border-radius:999px;
+		}
+		.contact-quick .btn{ padding:.55rem 1.05rem; font-size:.82rem; }
+		.contact-quick .btn-outline,
+		.contact-actions .btn-outline{
+			border:1.5px solid var(--primary);
+			background:transparent;
+			color:var(--primary);
+		}
+		.contact-actions button.btn{
+			border:none;
+			appearance:none;
+			-webkit-appearance:none;
+			cursor:pointer;
+			font-family:inherit;
+		}
+		.contact-actions .btn:focus,
+		.contact-actions .btn:focus-visible,
+		.contact-quick .btn:focus,
+		.contact-quick .btn:focus-visible{
+			outline:2px solid rgba(172,148,84,.45);
+			outline-offset:2px;
+		}
 
 		.contact-map-full{
 			margin-top:1.35rem;
@@ -183,8 +233,6 @@
 		}
 		.contact-err{ margin-top:.35rem; font-size:.82rem; color:#b91c1c; }
 		.contact-actions{ margin-top:1.25rem; display:flex; gap:.75rem; flex-wrap:wrap; align-items:center; }
-		.contact-actions .btn{ padding:.58rem 1.15rem; font-size:.84rem; font-weight:500; }
-		.contact-actions .btn-outline{ border-width:1.5px; }
 
 		@media (max-width: 1000px){
 			.contact-grid{ grid-template-columns: 1fr; }

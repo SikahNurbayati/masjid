@@ -36,6 +36,7 @@ return [
         'data.logo_path' => 'logo',
         'data.background_image' => 'gambar latar header',
         'data.receipt_path' => 'bukti pembayaran',
+        'receipt' => 'bukti pembayaran',
         'data.video_file' => 'file video',
     ],
 

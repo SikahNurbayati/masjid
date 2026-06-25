@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -54,5 +55,23 @@ return Application::configure(basePath: dirname(__DIR__))
                     'files.0' => [$message],
                 ],
             ], 422);
+        });
+
+        $exceptions->renderable(function (TokenMismatchException $e, Request $request) {
+            if ($request->is('contact') && $request->isMethod('POST')) {
+                return redirect()
+                    ->route('contact')
+                    ->withInput($request->except('_token'))
+                    ->with('session_expired', true);
+            }
+
+            if ($request->is('donation') && $request->isMethod('POST')) {
+                return redirect()
+                    ->route('donation')
+                    ->withInput($request->except('_token'))
+                    ->with('session_expired', true);
+            }
+
+            return null;
         });
     })->create();

@@ -6,13 +6,13 @@ Dokumen ini siap digunakan pada subbab **Class Diagram** skripsi. Berisi teks pe
 
 ## 1. Teks pengantar (contoh untuk skripsi)
 
-> Class diagram pada penelitian ini memodelkan struktur data dan relasi antar entitas utama pada Sistem Informasi Website Masjid Annur. Diagram dibatasi pada kelas domain yang benar-benar digunakan dalam aplikasi, meliputi modul autentikasi panel admin, manajemen konten website (CMS), transaksi donasi dan pengeluaran, serta notifikasi push. Tabel infrastruktur Laravel (misalnya `sessions`, `jobs`, `cache`) tidak dimodelkan karena bukan bagian dari kebutuhan fungsional sistem. Konten beranda yang awalnya disimpan pada satu tabel terpusat telah direfaktor menjadi beberapa kelas section agar struktur data lebih modular; oleh karena itu class diagram menggunakan kelas `HomeHero`, `HomeAbout`, dan section beranda lainnya, bukan tabel legacy `home_page_contents`.
+> Class diagram pada penelitian ini memodelkan struktur data dan relasi antar entitas utama pada Sistem Informasi Website Masjid Annur. Diagram dibatasi pada kelas domain yang benar-benar digunakan dalam aplikasi, meliputi modul autentikasi panel admin, manajemen konten website (CMS), transaksi donasi dan pengeluaran, serta notifikasi push. Tabel infrastruktur Laravel (misalnya `sessions`, `jobs`, `cache`) tidak dimodelkan karena bukan bagian dari kebutuhan fungsional sistem. Konten beranda yang awalnya disimpan pada satu tabel terpusat telah direfaktor menjadi beberapa kelas section agar struktur data lebih modular; oleh karena itu class diagram menggunakan kelas `HomeHero`, `HomeAbout`, dan section beranda lainnya, bukan tabel legacy `home_page_contents`. Grid kegiatan dan agenda terdekat pada beranda tidak lagi diinput manual melalui CMS beranda, melainkan diintegrasikan dari `ActivitiesPageContent` (atribut JSON `routine_programs` dan `holiday_events` dengan flag `show_on_homepage`); relasi integrasi ini ditampilkan pada Gambar 4.5. Token FCM disimpan pada tabel `fcm_tokens` (bukan kolom `fcm_token` pada `users`).
 
 ---
 
-## 2. Diagram ringkas (overview)
+## 2. Diagram ringkas (overview — opsional)
 
-Gunakan diagram ini di awal subbab sebagai gambaran besar, lalu lanjutkan dengan diagram detail per modul.
+Diagram overview tanpa atribut lengkap. **Untuk lampiran skripsi format B5 portrait, gunakan diagram per modul pada bagian 4** (Gambar 4.1–4.5) yang sudah memuat atribut dan relasi terkini.
 
 ```plantuml
 @startuml ClassDiagram-Overview
@@ -460,121 +460,40 @@ HomeEventSection "1" *-- "0..*" HomeUpcomingEvent : berisi
 
 ---
 
-## 4. Diagram per modul (opsional, untuk halaman terpisah)
+## 4. Diagram per modul — format B5 (disarankan untuk skripsi)
 
-### 4.1 Modul autentikasi & notifikasi
+Diagram dibagi menjadi **lima gambar** agar muat di kertas **B5 portrait** dengan atribut lengkap. Semua file PlantUML berada di folder `docs/` dengan skin inline (arah `top to bottom`, font kompak). **PlantUML Online tidak mendukung `!include` file lokal** — salin isi satu file `.puml` utuh, jangan hanya baris `@startuml` + `!include`.
 
-```plantuml
-@startuml ClassDiagram-Auth-Notifikasi
-skinparam classAttributeIconSize 0
-skinparam shadowing false
+| Gambar skripsi | File PlantUML | Isi |
+|----------------|---------------|-----|
+| **Gambar 4.1** | `class-diagram-4-1-auth-notifikasi.puml` | `User`, `FcmToken`, `PushNotification`, `NotificationSetting` |
+| **Gambar 4.2** | `class-diagram-4-2-transaksi.puml` | `Donation`, `Expense`, `ContactMessage` |
+| **Gambar 4.3** | `class-diagram-4-3-cms-halaman.puml` | `SiteSettings`, `ProfilePageContent`, `ActivitiesPageContent`, `DonationPageContent` |
+| **Gambar 4.4** | `class-diagram-4-4-beranda-singleton.puml` | Section beranda singleton: `HomeHero`, `HomeAbout`, `HomeOfficerRoster`, `HomeConstructionHighlight`, `HomeDonationPitch`, `HomePageMedia` |
+| **Gambar 4.5** | `class-diagram-4-5-beranda-relasional.puml` | Section relasional + integrasi `ActivitiesPageContent` → grid kegiatan & agenda terdekat |
 
-class User {
-  - id : bigint
-  - name : string
-  - email : string
-  - password : string
-  - role : string
-}
+### Catatan desain diagram
 
-class FcmToken {
-  - id : bigint
-  - user_id : bigint
-  - token : text
-  - token_hash : string
-  - is_active : boolean
-}
+- Relasi **User → FcmToken** (bukan NotificationSetting → FcmToken).
+- **NotificationSetting** adalah singleton pengaturan global, tanpa relasi FK ke kelas lain.
+- **Gambar 4.5** menampilkan dependency `ActivitiesPageContent` ..> `HomeActivitySection` / `HomeEventSection` karena runtime beranda mengambil data kegiatan dari halaman Kegiatan, bukan dari input manual CMS beranda.
+- Tabel `home_activity_items` dan `home_upcoming_events` masih ada di database, tetapi ditandai dengan catatan pada diagram karena tampilan beranda memakai sumber data terintegrasi.
 
-class NotificationSetting <<Singleton>> {
-  - notifications_enabled : boolean
-  - prompt_on_load : boolean
-  - auto_weekly_pembangunan_enabled : boolean
-  - auto_routine_reminder_enabled : boolean
-}
+### Cara export per gambar
 
-class PushNotification {
-  - id : bigint
-  - created_by_user_id : bigint
-  - title : string
-  - body : text
-  - target_audience : string
-  - status : string
-}
+1. Buka ekstensi **PlantUML** di Cursor/VS Code, atau [PlantUML Online](https://www.plantuml.com/plantuml/uml).
+2. Salin **seluruh isi** file `.puml` yang diinginkan (dari `@startuml` sampai `@enduml`) — jangan pakai `!include` di PlantUML Online.
+3. Export PNG/SVG → sisipkan ke Word dengan keterangan *Gambar 4.1*, *Gambar 4.2*, dst.
 
-User "1" --> "0..*" FcmToken
-User "1" --> "0..*" PushNotification
-@enduml
-```
+Contoh perintah CLI (jika PlantUML terpasang):
 
-### 4.2 Modul keuangan & transaksi
-
-```plantuml
-@startuml ClassDiagram-Keuangan
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-
-class Donation {
-  - id : bigint
-  - full_name : string
-  - phone : string
-  - category : enum
-  - amount : decimal
-  - source : string
-  - payment_method : string
-  - receipt_path : string
-}
-
-class Expense {
-  - id : bigint
-  - title : string
-  - amount : decimal
-  - expense_date : date
-  - notes : text
-}
-
-class ContactMessage {
-  - id : bigint
-  - name : string
-  - email : string
-  - message : text
-}
-@enduml
-```
-
-### 4.3 Modul CMS beranda
-
-```plantuml
-@startuml ClassDiagram-CMS-Beranda
-skinparam classAttributeIconSize 0
-skinparam shadowing false
-left to right direction
-
-class HomeHero <<Singleton>>
-class HomeAbout <<Singleton>>
-class HomeOfficerRoster <<Singleton>>
-class HomePageMedia <<Singleton>>
-class HomeConstructionHighlight <<Singleton>>
-class HomeDonationPitch <<Singleton>>
-
-class HomeActivitySection <<Singleton>> {
-  + items()
-}
-class HomeActivityItem
-
-class HomeSupportSection <<Singleton>> {
-  + cards()
-}
-class HomeSupportCard
-
-class HomeEventSection <<Singleton>> {
-  + events()
-}
-class HomeUpcomingEvent
-
-HomeActivitySection "1" *-- "0..*" HomeActivityItem
-HomeSupportSection "1" *-- "0..*" HomeSupportCard
-HomeEventSection "1" *-- "0..*" HomeUpcomingEvent
-@enduml
+```bash
+cd docs
+plantuml -tpng class-diagram-4-1-auth-notifikasi.puml
+plantuml -tpng class-diagram-4-2-transaksi.puml
+plantuml -tpng class-diagram-4-3-cms-halaman.puml
+plantuml -tpng class-diagram-4-4-beranda-singleton.puml
+plantuml -tpng class-diagram-4-5-beranda-relasional.puml
 ```
 
 ---
@@ -613,7 +532,7 @@ HomeEventSection "1" *-- "0..*" HomeUpcomingEvent
 
 ## 6. Penjelasan relasi (contoh paragraf skripsi)
 
-> Relasi antar kelas pada sistem ini sebagian besar bersifat komposisi pada modul beranda. Kelas `HomeActivitySection`, `HomeSupportSection`, dan `HomeEventSection` masing-masing memiliki relasi one-to-many terhadap `HomeActivityItem`, `HomeSupportCard`, dan `HomeUpcomingEvent`. Pada modul notifikasi, kelas `User` berelasi one-to-many dengan `FcmToken` dan `PushNotification`, di mana admin yang mengirim notifikasi tercatat melalui atribut `created_by_user_id`. Kelas `Donation` dan `Expense` tidak memiliki foreign key langsung ke `User` karena sumber data donasi dibedakan melalui atribut `source` (website atau admin). Kelas konten halaman (`ProfilePageContent`, `ActivitiesPageContent`, `DonationPageContent`, serta section beranda) diakses sebagai singleton melalui metode `instance()` sehingga hanya menyimpan satu konfigurasi aktif per section.
+> Relasi antar kelas pada sistem ini sebagian besar bersifat komposisi pada modul beranda. Kelas `HomeActivitySection`, `HomeSupportSection`, dan `HomeEventSection` masing-masing memiliki relasi one-to-many terhadap `HomeActivityItem`, `HomeSupportCard`, dan `HomeUpcomingEvent`. Pada modul notifikasi, kelas `User` berelasi one-to-many dengan `FcmToken` dan `PushNotification`, di mana admin yang mengirim notifikasi tercatat melalui atribut `created_by_user_id`; `NotificationSetting` berdiri sendiri sebagai konfigurasi global. Kelas `Donation` dan `Expense` tidak memiliki foreign key langsung ke `User` karena sumber data donasi dibedakan melalui atribut `source` (website atau admin). Kelas konten halaman (`ProfilePageContent`, `ActivitiesPageContent`, `DonationPageContent`, serta section beranda) diakses sebagai singleton melalui metode `instance()` sehingga hanya menyimpan satu konfigurasi aktif per section. Untuk tampilan kegiatan di beranda, kelas `ActivitiesPageContent` terintegrasi dengan section beranda melalui logika aplikasi (`HomepageActivityCatalog`), sehingga grid kegiatan dan agenda terdekat bersumber dari jadwal halaman Kegiatan.
 
 ---
 
@@ -634,13 +553,14 @@ HomeEventSection "1" *-- "0..*" HomeUpcomingEvent
 
 ## 8. Cara menghasilkan gambar untuk skripsi
 
-1. Buka https://www.plantuml.com/plantuml/uml
-2. Salin isi blok `plantuml` dari bagian 2 atau 3
-3. Klik **Submit** → unduh PNG/SVG
-4. Sisipkan gambar ke dokumen Word dengan keterangan, misalnya:  
-   *Gambar X. Class diagram overview Sistem Informasi Website Masjid Annur*
+**Disarankan:** export lima file pada bagian 4 (`class-diagram-4-1-*.puml` … `class-diagram-4-5-*.puml`).
 
-**Alternatif:** install ekstensi *PlantUML* di VS Code/Cursor, buat file `docs/class-diagram.puml`, lalu export dari preview.
+1. Install ekstensi *PlantUML* di Cursor/VS Code, atau buka https://www.plantuml.com/plantuml/uml
+2. Buka file `.puml` dari folder `docs/` dan salin isi lengkapnya ke editor PlantUML
+3. Export PNG/SVG
+4. Sisipkan ke Word dengan keterangan *Gambar 4.1* s.d. *Gambar 4.5*
+
+**Alternatif (satu halaman penuh):** salin blok PlantUML dari bagian 3 (diagram detail lengkap) — cocok untuk lampiran, bukan isi bab utama format B5.
 
 ---
 
@@ -649,7 +569,7 @@ HomeEventSection "1" *-- "0..*" HomeUpcomingEvent
 | Urutan subbab | Isi |
 |---------------|-----|
 | Pengantar singkat | Paragraf bagian 1 |
-| Gambar 1 | Diagram overview (bagian 2) |
+| Gambar 4.1–4.5 | Diagram per modul (bagian 4), satu gambar per halaman B5 |
 | Penjelasan modul | Tabel bagian 5 + paragraf bagian 6 |
-| Gambar 2 (opsional) | Diagram detail lengkap (bagian 3) atau diagram per modul (bagian 4) |
+| Gambar overview (opsional) | Diagram ringkas bagian 2, jika dibutuhkan gambaran besar di awal subbab |
 | Catatan desain | Entitas yang tidak dimodelkan (bagian 7) |

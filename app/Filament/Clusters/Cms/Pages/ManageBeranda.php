@@ -17,6 +17,7 @@ use App\Support\CmsMediaPath;
 use App\Support\CmsPublishedDefaults;
 use App\Support\CmsStorage;
 use App\Support\PublicPageCache;
+use App\Support\Rupiah;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions;
@@ -177,7 +178,7 @@ class ManageBeranda extends CmsPage
             CmsPublishedDefaults::assertRequiredStrings($state, CmsPublishedDefaults::berandaRequiredStringFields());
             CmsPublishedDefaults::assertRequiredRepeaters($state, CmsPublishedDefaults::berandaRequiredRepeaters());
 
-            if ((int) ($state['construction_goal_amount'] ?? 0) < 1) {
+            if (Rupiah::parse((string) ($state['construction_goal_amount'] ?? '')) < 1) {
                 throw ValidationException::withMessages([
                     'construction_goal_amount' => 'Target nominal pembangunan wajib diisi (minimal 1).',
                 ]);
@@ -270,7 +271,7 @@ class ManageBeranda extends CmsPage
                 'kicker' => $state['construction_kicker'] ?? null,
                 'heading' => $state['construction_heading'] ?? null,
                 'total_caption' => $state['construction_total_caption'] ?? null,
-                'goal_amount' => (int) ($state['construction_goal_amount'] ?? 500_000_000),
+                'goal_amount' => Rupiah::parse((string) ($state['construction_goal_amount'] ?? '500000000')),
                 'cta_label' => $state['construction_cta_label'] ?? null,
             ]);
             $construction->save();

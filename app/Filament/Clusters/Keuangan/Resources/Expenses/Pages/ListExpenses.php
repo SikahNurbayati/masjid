@@ -3,17 +3,9 @@
 namespace App\Filament\Clusters\Keuangan\Resources\Expenses\Pages;
 
 use App\Filament\Clusters\Keuangan\Resources\Expenses\ExpenseResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ListRecords;
+use App\Filament\Pages\Resource\ListRecordsPage;
 
-class ListExpenses extends ListRecords
+class ListExpenses extends ListRecordsPage
 {
     protected static string $resource = ExpenseResource::class;
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            CreateAction::make(),
-        ];
-    }
 }

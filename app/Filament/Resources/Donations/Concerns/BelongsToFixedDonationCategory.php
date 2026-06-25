@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Donations\Concerns;
 
-use App\Filament\Concerns\ChecksKeuanganAccess;
+use App\Filament\Resources\Donations\Concerns\BelongsToFixedDonationCategory;
 use App\Filament\Resources\Donations\Schemas\DonationForm;
 use App\Filament\Resources\Donations\Tables\DonationsTable;
 use Filament\Schemas\Schema;
@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait BelongsToFixedDonationCategory
 {
-    use ChecksKeuanganAccess;
-
     abstract public static function getFixedCategory(): string;
 
     public static function getEloquentQuery(): Builder

@@ -16,7 +16,7 @@ final class FinanceExportForm
     {
         return [
             Section::make('Export rekap')
-                ->description('Unduh CSV berisi ringkasan pemasukan & pengeluaran per bulan, total periode, saldo kumulatif, serta detail transaksi.')
+                ->description('Unduh Excel berisi ringkasan pemasukan & pengeluaran per bulan, total periode, saldo kumulatif, serta detail transaksi — dengan pemisah bagian dan header tabel yang jelas.')
                 ->schema(self::fields())
                 ->collapsible(),
         ];

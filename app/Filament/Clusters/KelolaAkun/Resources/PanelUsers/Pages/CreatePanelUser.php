@@ -3,11 +3,11 @@
 namespace App\Filament\Clusters\KelolaAkun\Resources\PanelUsers\Pages;
 
 use App\Filament\Clusters\KelolaAkun\Resources\PanelUsers\PanelUserResource;
+use App\Filament\Pages\Resource\CreateRecordPage;
 use App\Support\PanelUserAccess;
-use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 
-class CreatePanelUser extends CreateRecord
+class CreatePanelUser extends CreateRecordPage
 {
     protected static string $resource = PanelUserResource::class;
 

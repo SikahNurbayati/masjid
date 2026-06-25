@@ -37,5 +37,14 @@ class AdminUserSeeder extends Seeder
                 'role' => UserRole::FINANCE,
             ],
         );
+
+        User::query()->updateOrCreate(
+            ['email' => 'pembangunan@masjid.test'],
+            [
+                'name' => 'Panitia Pembangunan',
+                'password' => Hash::make('password'),
+                'role' => UserRole::CONSTRUCTION,
+            ],
+        );
     }
 }

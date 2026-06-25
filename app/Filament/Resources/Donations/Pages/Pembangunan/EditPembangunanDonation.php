@@ -2,15 +2,15 @@
 
 namespace App\Filament\Resources\Donations\Pages\Pembangunan;
 
+use App\Filament\Pages\Resource\EditRecordPage;
 use App\Filament\Resources\Donations\PembangunanDonationResource;
 use Filament\Actions\DeleteAction;
-use Filament\Resources\Pages\EditRecord;
 
-class EditPembangunanDonation extends EditRecord
+class EditPembangunanDonation extends EditRecordPage
 {
     protected static string $resource = PembangunanDonationResource::class;
 
-    protected function getHeaderActions(): array
+    protected function getResourceHeaderActions(): array
     {
         return [
             DeleteAction::make(),

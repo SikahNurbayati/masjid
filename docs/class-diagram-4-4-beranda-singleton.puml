@@ -1,0 +1,104 @@
+@startuml ClassDiagram-4-4-Beranda-Singleton
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam dpi 180
+skinparam nodesep 15
+skinparam ranksep 25
+skinparam classFontSize 9
+skinparam classAttributeFontSize 8
+top to bottom direction
+
+title Class Diagram — CMS Beranda (Section Singleton)\n(Gambar 4.4)
+
+package "CMS Beranda — Section Singleton" {
+
+  class "HomeHero\n(home_heroes)" as HomeHero <<Singleton>> {
+    - id : bigint
+    - hero_kicker : string
+    - hero_subtitle : text
+    - hero_image : string
+    - hero_verse_translation : text
+    - hero_verse_ref : string
+    - hero_verse_arabic : text
+    - hero_title : string
+    - hero_cta_label : string
+    - hero_cta_route : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : HomeHero
+  }
+
+  class "HomeAbout\n(home_abouts)" as HomeAbout <<Singleton>> {
+    - id : bigint
+    - kicker : string
+    - title : string
+    - body : text
+    - about_images : json
+    - cta_primary_label : string
+    - cta_primary_route : string
+    - cta_secondary_label : string
+    - cta_secondary_route : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : HomeAbout
+  }
+
+  class "HomeOfficerRoster\n(home_officer_rosters)" as HomeOfficerRoster <<Singleton>> {
+    - id : bigint
+    - section_kicker : string
+    - section_title : string
+    - officers : json
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : HomeOfficerRoster
+  }
+
+  class "HomeConstructionHighlight\n(home_construction_highlights)" as HomeConstructionHighlight <<Singleton>> {
+    - id : bigint
+    - kicker : string
+    - heading : string
+    - total_caption : text
+    - goal_amount : bigint
+    - cta_label : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : HomeConstructionHighlight
+  }
+
+  class "HomeDonationPitch\n(home_donation_pitches)" as HomeDonationPitch <<Singleton>> {
+    - id : bigint
+    - kicker : string
+    - title : string
+    - body : text
+    - cta_primary_label : string
+    - cta_primary_route : string
+    - cta_secondary_label : string
+    - cta_secondary_route : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : HomeDonationPitch
+  }
+
+  class "HomePageMedia\n(home_page_media)" as HomePageMedia <<Singleton>> {
+    - id : bigint
+    - video_section_title : string
+    - video_url : string
+    - video_file : string
+    - video_embed_html : text
+    - map_section_title : string
+    - map_embed_url : string
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : HomePageMedia
+  }
+}
+
+@enduml

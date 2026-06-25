@@ -2,7 +2,7 @@
 
 namespace App\Filament\Clusters\Keuangan\Resources\Expenses;
 
-use App\Filament\Concerns\ChecksKeuanganAccess;
+use App\Filament\Concerns\ChecksKeuanganUmumAccess;
 use App\Filament\Clusters\Keuangan\KeuanganCluster;
 use App\Filament\Clusters\Keuangan\Resources\Expenses\Pages\CreateExpense;
 use App\Filament\Clusters\Keuangan\Resources\Expenses\Pages\EditExpense;
@@ -15,10 +15,11 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ExpenseResource extends Resource
 {
-    use ChecksKeuanganAccess;
+    use ChecksKeuanganUmumAccess;
     protected static ?string $model = Expense::class;
 
     protected static ?string $navigationLabel = 'Pengeluaran';
@@ -34,6 +35,11 @@ class ExpenseResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArrowTrendingDown;
 
     protected static ?string $cluster = KeuanganCluster::class;
+
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('scope', Expense::SCOPE_MASJID);
+    }
 
     public static function form(Schema $schema): Schema
     {

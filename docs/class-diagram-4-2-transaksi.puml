@@ -1,0 +1,51 @@
+@startuml ClassDiagram-4-2-Transaksi
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam dpi 180
+skinparam nodesep 15
+skinparam ranksep 25
+skinparam classFontSize 9
+skinparam classAttributeFontSize 8
+top to bottom direction
+
+title Class Diagram — Transaksi & Keuangan\n(Gambar 4.2)
+
+package "Transaksi & Keuangan" {
+
+  class "Donation\n(donations)" as Donation <<Entity>> {
+    - id : bigint
+    - full_name : string
+    - phone : string
+    - address : string
+    - category : string
+    - payment_method : string
+    - receipt_path : string
+    - amount : decimal
+    - source : string
+    - created_at : datetime
+    - updated_at : datetime
+  }
+
+  class "Expense\n(expenses)" as Expense <<Entity>> {
+    - id : bigint
+    - title : string
+    - amount : decimal
+    - expense_date : date
+    - notes : text
+    - created_at : datetime
+    - updated_at : datetime
+  }
+
+  class "ContactMessage\n(contact_messages)" as ContactMessage <<Entity>> {
+    - id : bigint
+    - name : string
+    - email : string
+    - message : text
+    - created_at : datetime
+    - updated_at : datetime
+  }
+}
+
+@enduml

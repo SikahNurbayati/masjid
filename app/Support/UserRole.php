@@ -14,6 +14,8 @@ final class UserRole
 
     public const FINANCE = 'finance';
 
+    public const CONSTRUCTION = 'construction';
+
     /**
      * @return list<string>
      */
@@ -23,6 +25,7 @@ final class UserRole
             self::ADMIN,
             self::CMS,
             self::FINANCE,
+            self::CONSTRUCTION,
         ];
     }
 
@@ -33,7 +36,22 @@ final class UserRole
 
     public static function canAccessKeuangan(?User $user): bool
     {
+        return $user !== null && in_array($user->role, [self::ADMIN, self::FINANCE, self::CONSTRUCTION], true);
+    }
+
+    public static function canAccessKeuanganUmum(?User $user): bool
+    {
         return $user !== null && in_array($user->role, [self::ADMIN, self::FINANCE], true);
+    }
+
+    public static function canAccessKeuanganPembangunan(?User $user): bool
+    {
+        return $user !== null && in_array($user->role, [self::ADMIN, self::FINANCE, self::CONSTRUCTION], true);
+    }
+
+    public static function canAccessPembangunan(?User $user): bool
+    {
+        return self::canAccessKeuanganPembangunan($user);
     }
 
     public static function canAccessCms(?User $user): bool
@@ -65,6 +83,7 @@ final class UserRole
             self::ADMIN => 'Administrator penuh',
             self::CMS => 'Admin konten manajemen',
             self::FINANCE => 'Admin keuangan',
+            self::CONSTRUCTION => 'Panitia pembangunan',
         ];
     }
 
@@ -80,8 +99,10 @@ final class UserRole
             $areas[] = 'notifikasi';
         }
 
-        if (self::canAccessKeuangan($user)) {
+        if (self::canAccessKeuanganUmum($user)) {
             $areas[] = 'keuangan masjid';
+        } elseif (self::canAccessKeuanganPembangunan($user)) {
+            $areas[] = 'keuangan pembangunan';
         }
 
         if (self::canAccessKelolaAkun($user)) {

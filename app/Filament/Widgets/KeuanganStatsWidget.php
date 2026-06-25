@@ -2,6 +2,7 @@
 
 namespace App\Filament\Widgets;
 
+use App\Support\FinanceScope;
 use App\Support\FinanceSummary;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget;
@@ -21,16 +22,17 @@ class KeuanganStatsWidget extends StatsOverviewWidget
      */
     protected function getStats(): array
     {
-        $income = FinanceSummary::totalIncome();
-        $expense = FinanceSummary::totalExpenses();
-        $balance = FinanceSummary::balance();
+        $scope = FinanceScope::all();
+        $income = FinanceSummary::totalIncome($scope);
+        $expense = FinanceSummary::totalExpenses($scope);
+        $balance = FinanceSummary::balance($scope);
 
         return [
             Stat::make('Total pemasukan', Number::currency($income, 'IDR', 'id'))
-                ->description('Semua kategori (infaq, yatim, pembangunan)')
+                ->description('Semua kategori donasi')
                 ->icon(Heroicon::OutlinedArrowTrendingUp),
             Stat::make('Total pengeluaran', Number::currency($expense, 'IDR', 'id'))
-                ->description('Akumulasi pengeluaran tercatat')
+                ->description('Operasional dan pembangunan')
                 ->icon(Heroicon::OutlinedArrowTrendingDown),
             Stat::make('Sisa (saldo)', Number::currency($balance, 'IDR', 'id'))
                 ->description('Pemasukan dikurangi pengeluaran')

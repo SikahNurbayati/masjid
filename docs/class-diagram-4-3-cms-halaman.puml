@@ -1,0 +1,105 @@
+@startuml ClassDiagram-4-3-Cms-Halaman
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam dpi 180
+skinparam nodesep 15
+skinparam ranksep 25
+skinparam classFontSize 9
+skinparam classAttributeFontSize 8
+top to bottom direction
+
+title Class Diagram — CMS Halaman & Pengaturan Situs\n(Gambar 4.3)
+
+package "CMS Halaman & Pengaturan Situs" {
+
+  class "SiteSettings\n(site_settings)" as SiteSettings <<Singleton>> {
+    - id : bigint
+    - brand_primary : string
+    - brand_secondary : string
+    - logo_path : string
+    - phone : string
+    - email : string
+    - address_short : string
+    - address_full : text
+    - map_url : string
+    - arisma_whatsapp : string
+    - arisma_email : string
+    - footer_tagline : string
+    - main_navigation : json
+    - page_headers : json
+    - prayer_latitude : float
+    - prayer_longitude : float
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : SiteSettings
+  }
+
+  class "ProfilePageContent\n(profile_page_contents)" as ProfilePageContent <<Singleton>> {
+    - id : bigint
+    - hero_image : string
+    - hero_kicker : string
+    - mosque_name : string
+    - address_short : string
+    - history : text
+    - history_timeline : json
+    - history_story_kicker : string
+    - history_section_title : string
+    - history_summary_card_title : string
+    - history_timeline_card_title : string
+    - vision : text
+    - vision_note : text
+    - missions : json
+    - vision_section_kicker : string
+    - vision_section_title : string
+    - structure : json
+    - structure_section_kicker : string
+    - structure_section_title : string
+    - structure_subnote : text
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : ProfilePageContent
+  }
+
+  class "ActivitiesPageContent\n(activities_page_contents)" as ActivitiesPageContent <<Singleton>> {
+    - id : bigint
+    - page_kicker : string
+    - page_title : string
+    - routine_description : text
+    - routine_tab_label : string
+    - holiday_tab_label : string
+    - routine_programs : json
+    - holiday_events : json
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : ActivitiesPageContent
+  }
+
+  class "DonationPageContent\n(donation_page_contents)" as DonationPageContent <<Singleton>> {
+    - id : bigint
+    - page_title : string
+    - intro_kicker : string
+    - intro_title : string
+    - intro_lead : text
+    - intro_mini_payment_label : string
+    - intro_mini_payment_value : string
+    - intro_mini_confirm_label : string
+    - intro_mini_confirm_value : string
+    - form_kicker : string
+    - form_title : string
+    - payment_section_kicker : string
+    - payment_section_title : string
+    - categories : json
+    - payment_methods : json
+    - created_at : datetime
+    - updated_at : datetime
+    --
+    + instance() : DonationPageContent
+  }
+}
+
+@enduml

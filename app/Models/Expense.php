@@ -9,11 +9,16 @@ class Expense extends Model
 {
     use HasFactory;
 
+    public const SCOPE_MASJID = 'masjid';
+
+    public const SCOPE_CONSTRUCTION = 'construction';
+
     protected $fillable = [
         'title',
         'amount',
         'expense_date',
         'notes',
+        'scope',
     ];
 
     protected function casts(): array
