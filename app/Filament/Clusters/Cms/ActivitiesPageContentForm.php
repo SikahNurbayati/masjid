@@ -121,7 +121,8 @@ final class ActivitiesPageContentForm
                                     ->reorderable()
                                     ->disk('public')
                                     ->directory('cms/activities/routine')
-                                    ->visibility('public'),
+                                    ->visibility('public')
+                                    ->helperText('Foto pertama di galeri dipakai sebagai sampul. Foto baru otomatis jadi sampul; geser urutan bila perlu.'),
                             )->imageEditor()->columnSpanFull(),
                         ])
                         ->columns(['md' => 2])
@@ -152,7 +153,8 @@ final class ActivitiesPageContentForm
                                     ->label('Gambar sampul')
                                     ->disk('public')
                                     ->directory('cms/activities/holidays')
-                                    ->visibility('public'),
+                                    ->visibility('public')
+                                    ->helperText('Opsional jika sudah mengisi galeri. Unggah di sini untuk mengganti sampul secara langsung.'),
                             )->imageEditor(),
                             CmsImageUploadDefaults::applyGallery(
                                 FileUpload::make('gallery_uploads')
@@ -161,7 +163,8 @@ final class ActivitiesPageContentForm
                                     ->reorderable()
                                     ->disk('public')
                                     ->directory('cms/activities/holidays/gallery')
-                                    ->visibility('public'),
+                                    ->visibility('public')
+                                    ->helperText('Foto baru otomatis jadi sampul. Geser foto ke posisi pertama untuk mengganti sampul manual.'),
                             )->imageEditor()->columnSpanFull(),
                         ])
                         ->collapsible()
