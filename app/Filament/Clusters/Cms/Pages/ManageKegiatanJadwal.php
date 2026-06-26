@@ -5,6 +5,7 @@ namespace App\Filament\Clusters\Cms\Pages;
 use App\Filament\Clusters\Cms\ActivitiesPageContentForm;
 use App\Filament\Clusters\Cms\CmsPage;
 use App\Models\ActivitiesPageContent;
+use App\Support\ActivityImageSync;
 use App\Support\CmsPublishedDefaults;
 use App\Support\CmsMediaPath;
 use App\Support\CmsStorage;
@@ -213,18 +214,23 @@ class ManageKegiatanJadwal extends CmsPage
         $row['id'] = $id;
         $row['title'] = $title;
         $row['year'] = $year;
-        $row['image'] = CmsMediaPath::normalizeStoredPath($row['image'] ?? null);
+        $explicitCover = CmsMediaPath::normalizeStoredPath($row['image'] ?? null);
 
         $uploaded = RoutineProgramSchedule::normalizeGalleryPaths($row['gallery_uploads'] ?? []);
         unset($row['gallery_uploads']);
 
-        $legacyImages = collect(is_array($previous['images'] ?? null) ? $previous['images'] : [])
-            ->filter(fn (mixed $path): bool => is_string($path) && str_starts_with(trim($path), 'img/'))
-            ->map(fn (string $path): string => trim($path))
-            ->values()
-            ->all();
+        $previousImages = is_array($previous['images'] ?? null) ? $previous['images'] : [];
+        $legacyImages = ActivityImageSync::legacyBundledPaths($previousImages);
 
-        $row['images'] = array_values(array_unique(array_merge($legacyImages, $uploaded)));
+        $resolved = ActivityImageSync::resolveHolidayImages(
+            $uploaded,
+            $legacyImages,
+            $explicitCover,
+            $previousImages,
+        );
+
+        $row['image'] = $resolved['cover'];
+        $row['images'] = $resolved['images'];
 
         return $row;
     }

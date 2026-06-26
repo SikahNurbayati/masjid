@@ -94,13 +94,10 @@ final class RoutineProgramSchedule
         $uploaded = self::normalizeGalleryPaths($row['gallery_uploads'] ?? []);
         unset($row['gallery_uploads']);
 
-        $legacyImages = collect(is_array($previousRow['images'] ?? null) ? $previousRow['images'] : [])
-            ->filter(fn (mixed $path): bool => is_string($path) && str_starts_with(trim($path), 'img/'))
-            ->map(fn (string $path): string => trim($path))
-            ->values()
-            ->all();
+        $previousImages = is_array($previousRow['images'] ?? null) ? $previousRow['images'] : [];
+        $legacyImages = ActivityImageSync::legacyBundledPaths($previousImages);
 
-        $row['images'] = array_values(array_unique(array_merge($legacyImages, $uploaded)));
+        $row['images'] = ActivityImageSync::resolveRoutineImages($uploaded, $legacyImages, $previousImages);
 
         return $row;
     }
