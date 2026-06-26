@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ActivityImageSync;
 use App\Support\CmsStorage;
 use App\Support\RoutineProgramSchedule;
 use Illuminate\Database\Eloquent\Model;
@@ -288,7 +289,12 @@ class ActivitiesPageContent extends Model
      */
     protected function normalizeRoutineForList(array $p): array
     {
-        $images = $this->resolveImageList($p['images'] ?? []);
+        $rawImages = is_array($p['images'] ?? null) ? $p['images'] : [];
+        $images = $this->resolveImageList($rawImages);
+        $coverPath = ActivityImageSync::coverStoredPath(null, $rawImages);
+        $coverUrl = $coverPath !== null
+            ? CmsStorage::publicUrl($coverPath)
+            : ($images[0] ?? CmsStorage::publicUrl('img/kegiatan1.jpg'));
 
         return [
             'id' => (string) ($p['id'] ?? ''),
@@ -296,6 +302,8 @@ class ActivitiesPageContent extends Model
             'schedule' => (string) ($p['schedule'] ?? ''),
             'speaker' => (string) ($p['speaker'] ?? ''),
             'desc' => (string) ($p['desc'] ?? ''),
+            'cover' => $coverUrl,
+            'image' => $coverUrl,
             'images' => $images !== [] ? $images : [CmsStorage::publicUrl('img/kegiatan1.jpg')],
         ];
     }
@@ -317,9 +325,18 @@ class ActivitiesPageContent extends Model
      */
     protected function normalizeHolidayForList(array $e): array
     {
-        $images = $this->resolveImageList($e['images'] ?? []);
-        $cover = (string) ($e['image'] ?? '');
-        $imageUrl = $cover !== '' ? CmsStorage::publicUrl($cover) : ($images[0] ?? CmsStorage::publicUrl('img/kegiatan1.jpg'));
+        $rawImages = is_array($e['images'] ?? null) ? $e['images'] : [];
+        $images = $this->resolveImageList($rawImages);
+        $coverPath = ActivityImageSync::coverStoredPath(
+            is_string($e['image'] ?? null) ? $e['image'] : null,
+            array_values(array_filter([
+                is_string($e['image'] ?? null) ? trim((string) $e['image']) : '',
+                ...$rawImages,
+            ], fn (string $path): bool => $path !== '')),
+        );
+        $imageUrl = $coverPath !== null
+            ? CmsStorage::publicUrl($coverPath)
+            : ($images[0] ?? CmsStorage::publicUrl('img/kegiatan1.jpg'));
 
         return [
             'id' => (string) ($e['id'] ?? ''),
@@ -327,6 +344,7 @@ class ActivitiesPageContent extends Model
             'title' => (string) ($e['title'] ?? ''),
             'date' => (string) ($e['date'] ?? ''),
             'summary' => (string) ($e['summary'] ?? ''),
+            'cover' => $imageUrl,
             'image' => $imageUrl,
             'images' => $images !== [] ? $images : [$imageUrl],
         ];

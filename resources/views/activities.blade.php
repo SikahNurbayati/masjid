@@ -29,7 +29,7 @@
 					@foreach(($routinePrograms ?? []) as $p)
 						<a class="act-card" href="{{ route('activities.show', ['type' => 'routine', 'id' => $p['id']]) }}" aria-label="Detail {{ $p['title'] }}">
 							<div class="act-media">
-								<img src="{{ $p['images'][0] ?? 'https://picsum.photos/seed/'.($p['id'] ?? 'x').'/960/640' }}" alt="{{ $p['title'] }}">
+								<img src="{{ $p['cover'] ?? $p['image'] ?? ($p['images'][0] ?? 'https://picsum.photos/seed/'.($p['id'] ?? 'x').'/960/640') }}" alt="{{ $p['title'] }}">
 							</div>
 							<div class="act-body">
 								<div class="act-meta">{{ $p['schedule'] ?? '' }} • {{ $p['speaker'] ?? '' }}</div>
