@@ -43,13 +43,34 @@ class ActivityImageSyncTest extends TestCase
     {
         $images = ActivityImageSync::resolveRoutineImages(
             uploaded: ['cms/activities/routine/new.jpg', 'cms/activities/routine/old.jpg'],
-            legacyBundled: [],
-            previousImages: ['cms/activities/routine/old.jpg'],
+            legacyBundled: ['img/kegiatan1.jpg'],
+            previousImages: ['img/kegiatan1.jpg', 'cms/activities/routine/old.jpg'],
         );
 
         $this->assertSame([
             'cms/activities/routine/new.jpg',
             'cms/activities/routine/old.jpg',
         ], $images);
+    }
+
+    public function test_legacy_bundled_used_only_when_gallery_empty(): void
+    {
+        $images = ActivityImageSync::resolveRoutineImages(
+            uploaded: [],
+            legacyBundled: ['img/kegiatan1.jpg'],
+            previousImages: ['img/kegiatan1.jpg'],
+        );
+
+        $this->assertSame(['img/kegiatan1.jpg'], $images);
+    }
+
+    public function test_cover_prefers_cms_path_over_bundled_default(): void
+    {
+        $cover = ActivityImageSync::coverStoredPath(null, [
+            'img/kegiatan1.jpg',
+            'cms/activities/routine/live.jpg',
+        ]);
+
+        $this->assertSame('cms/activities/routine/live.jpg', $cover);
     }
 }

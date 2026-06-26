@@ -31,8 +31,8 @@ final class ActivityImageSync
             }
         }
 
-        $images = array_values(array_unique(array_merge($legacyBundled, $uploaded)));
-        $cover = $images[0] ?? $explicitCover;
+        $images = self::mergeSavedImages($legacyBundled, $uploaded);
+        $cover = self::coverStoredPath($explicitCover, $images);
 
         return [
             'cover' => $cover,
@@ -59,7 +59,53 @@ final class ActivityImageSync
             $uploaded = self::prependPath((string) end($newOnly), $uploaded);
         }
 
-        return array_values(array_unique(array_merge($legacyBundled, $uploaded)));
+        return self::mergeSavedImages($legacyBundled, $uploaded);
+    }
+
+    /**
+     * Foto sampul: field khusus, lalu foto CMS pertama (abaikan img/ bawaan jika sudah ada unggahan).
+     *
+     * @param  list<string>  $paths
+     */
+    public static function coverStoredPath(?string $explicitCover, array $paths): ?string
+    {
+        $explicitCover = is_string($explicitCover) ? trim($explicitCover) : '';
+        if ($explicitCover !== '') {
+            return $explicitCover;
+        }
+
+        foreach ($paths as $path) {
+            if (! is_string($path)) {
+                continue;
+            }
+
+            $path = trim($path);
+            if ($path !== '' && ! str_starts_with($path, 'img/')) {
+                return $path;
+            }
+        }
+
+        foreach ($paths as $path) {
+            if (is_string($path) && trim($path) !== '') {
+                return trim($path);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  list<string>  $legacyBundled
+     * @param  list<string>  $uploaded
+     * @return list<string>
+     */
+    public static function mergeSavedImages(array $legacyBundled, array $uploaded): array
+    {
+        if ($uploaded !== []) {
+            return array_values(array_unique($uploaded));
+        }
+
+        return array_values(array_unique($legacyBundled));
     }
 
     /**

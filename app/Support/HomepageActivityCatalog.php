@@ -244,17 +244,13 @@ final class HomepageActivityCatalog
      */
     protected static function resolveCoverImage(mixed $images, mixed $cover = null): string
     {
-        $coverPath = is_string($cover) ? trim($cover) : '';
-        if ($coverPath !== '') {
-            return CmsStorage::publicUrl($coverPath);
-        }
+        $stored = ActivityImageSync::coverStoredPath(
+            is_string($cover) ? $cover : null,
+            is_array($images) ? array_values(array_filter($images, is_string(...))) : [],
+        );
 
-        if (is_array($images)) {
-            foreach ($images as $path) {
-                if (is_string($path) && trim($path) !== '') {
-                    return CmsStorage::publicUrl(trim($path));
-                }
-            }
+        if ($stored !== null) {
+            return CmsStorage::publicUrl($stored);
         }
 
         return CmsStorage::publicUrl('img/kegiatan1.jpg');
