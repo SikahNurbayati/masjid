@@ -139,6 +139,17 @@
 		return isAppleWebKit && !isOtherBrowserOnApple;
 	}
 
+	function isIosDevice() {
+		return /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+			(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+	}
+
+	function isStandaloneWebApp() {
+		return window.navigator.standalone === true ||
+			window.matchMedia('(display-mode: standalone)').matches ||
+			window.matchMedia('(display-mode: fullscreen)').matches;
+	}
+
 	/** Edge/Chromium sering menekan Notification API saat tab aktif — andalkan toast + SW. */
 	function isEdgeChromium() {
 		return /Edg\//.test(navigator.userAgent);
@@ -500,8 +511,32 @@
 		);
 	}
 
+	function showIosHomeScreenHint() {
+		showPushStatusBar(
+			'masjid-push-ios-homescreen-hint',
+			'Untuk iPhone, buka website dari ikon Layar Utama. Di Safari: ketuk Bagikan, pilih Tambah ke Layar Utama, buka ikon Masjid, lalu tekan Izinkan notifikasi.',
+			{ alert: true, bg: '#374151', color: '#f3f4f6', bottom: true },
+		);
+	}
+
+	function showUnsupportedNotificationHint() {
+		showPushStatusBar(
+			'masjid-push-unsupported-hint',
+			'Browser ini belum mendukung notifikasi web untuk situs ini. Coba perbarui iOS/Safari, lalu buka dari ikon Layar Utama.',
+			{ alert: true, bg: '#374151', color: '#f3f4f6', bottom: true },
+		);
+	}
+
 	function requestBrowserNotificationPermission(fromUserClick) {
+		if (fromUserClick && isIosDevice() && !isStandaloneWebApp()) {
+			showIosHomeScreenHint();
+			return Promise.resolve();
+		}
+
 		if (typeof Notification === 'undefined') {
+			if (fromUserClick) {
+				showUnsupportedNotificationHint();
+			}
 			return Promise.resolve();
 		}
 
