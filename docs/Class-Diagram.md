@@ -1,4 +1,4 @@
-# Class Diagram — Sistem Informasi Website Masjid Annur
+# Class Diagram — Sistem Informasi Masjid Jami Arrahmah
 
 Dokumen ini siap digunakan pada subbab **Class Diagram** skripsi. Berisi teks pengantar, diagram PlantUML, dan penjelasan relasi antar kelas domain.
 
@@ -6,7 +6,7 @@ Dokumen ini siap digunakan pada subbab **Class Diagram** skripsi. Berisi teks pe
 
 ## 1. Teks pengantar (contoh untuk skripsi)
 
-> Class diagram pada penelitian ini memodelkan struktur data dan relasi antar entitas utama pada Sistem Informasi Website Masjid Annur. Diagram dibatasi pada kelas domain yang benar-benar digunakan dalam aplikasi, meliputi modul autentikasi panel admin, manajemen konten website (CMS), transaksi donasi dan pengeluaran, serta notifikasi push. Tabel infrastruktur Laravel (misalnya `sessions`, `jobs`, `cache`) tidak dimodelkan karena bukan bagian dari kebutuhan fungsional sistem. Konten beranda yang awalnya disimpan pada satu tabel terpusat telah direfaktor menjadi beberapa kelas section agar struktur data lebih modular; oleh karena itu class diagram menggunakan kelas `HomeHero`, `HomeAbout`, dan section beranda lainnya, bukan tabel legacy `home_page_contents`. Grid kegiatan dan agenda terdekat pada beranda tidak lagi diinput manual melalui CMS beranda, melainkan diintegrasikan dari `ActivitiesPageContent` (atribut JSON `routine_programs` dan `holiday_events` dengan flag `show_on_homepage`); relasi integrasi ini ditampilkan pada Gambar 4.5. Token FCM disimpan pada tabel `fcm_tokens` (bukan kolom `fcm_token` pada `users`).
+> Class diagram pada penelitian ini memodelkan struktur data dan relasi antar entitas utama pada Sistem Informasi Masjid Jami Arrahmah. Diagram dibatasi pada kelas domain yang benar-benar digunakan dalam aplikasi, meliputi modul autentikasi panel admin (termasuk peran Panitia Pembangunan), manajemen konten website (CMS), transaksi donasi dan pengeluaran (dengan pemisahan scope keuangan umum dan pembangunan), serta notifikasi push. Tabel infrastruktur Laravel (misalnya `sessions`, `jobs`, `cache`) tidak dimodelkan karena bukan bagian dari kebutuhan fungsional sistem. Konten beranda yang awalnya disimpan pada satu tabel terpusat telah direfaktor menjadi beberapa kelas section agar struktur data lebih modular; oleh karena itu class diagram menggunakan kelas `HomeHero`, `HomeAbout`, dan section beranda lainnya, bukan tabel legacy `home_page_contents`. Grid kegiatan dan agenda terdekat pada beranda tidak lagi diinput manual melalui CMS beranda, melainkan diintegrasikan dari `ActivitiesPageContent` (atribut JSON `routine_programs` dan `holiday_events` dengan flag `show_on_homepage`); relasi integrasi ini ditampilkan pada Gambar 4.5. Token FCM disimpan pada tabel `fcm_tokens` (bukan kolom `fcm_token` pada `users`). Pengeluaran operasional dan pembangunan dibedakan melalui atribut `scope` pada kelas `Expense`; donasi pembangunan difilter melalui `category = construction` pada kelas `Donation`.
 
 ---
 

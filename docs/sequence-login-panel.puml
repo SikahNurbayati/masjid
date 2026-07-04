@@ -1,0 +1,39 @@
+@startuml Sequence-LoginPanel
+skinparam shadowing false
+title Sequence Diagram — Login Panel Administrasi
+
+actor Pengguna as U
+participant "Website\n(Beranda)" as Web
+participant "PanelEntry\n(Middleware)" as Gate
+participant "Filament\nLogin Page" as Login
+participant "Auth\nGuard" as Auth
+participant "User\n(Model)" as User
+participant "UserRole\n(Support)" as Role
+participant "EnsurePanelAccess\n(Middleware)" as Access
+participant "Dashboard\nPanel" as Dash
+
+U -> Web : Klik tombol Sign in
+Web -> Gate : GET /admin/sign-in
+Gate -> Gate : grant session panel_entry
+Gate -> Login : redirect ke halaman login
+U -> Login : Masukkan email & password
+Login -> Auth : attempt(credentials)
+Auth -> User : query by email
+User --> Auth : data user + role
+Auth -> User : canAccessPanel(panel)
+User -> Role : canAccessPanel(user)
+Role --> User : true / false
+alt Kredensial valid & role diizinkan
+  Auth --> Login : authenticated
+  Login -> Access : redirect dashboard
+  Access -> User : canAccessPanel()
+  User -> Role : panelRoles contains role
+  Role --> Access : true
+  Access -> Dash : tampilkan modul sesuai peran
+  Dash --> U : Dashboard (CMS / Keuangan / Pembangunan)
+else Kredensial salah atau role tidak diizinkan
+  Auth --> Login : gagal / logout
+  Login --> U : Pesan error / 403
+end
+
+@enduml

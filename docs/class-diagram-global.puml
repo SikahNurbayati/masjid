@@ -1,0 +1,181 @@
+@startuml ClassDiagram-Global-MasjidJamiArrahmah
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+left to right direction
+
+title Class Diagram Global\nSistem Informasi Masjid Jami Arrahmah
+
+package "Autentikasi & Notifikasi" #E8F4FD {
+
+  class User <<Entity>> {
+    - id : bigint
+    - name : string
+    - email : string
+    - password : string
+    - role : enum
+    --
+    + canAccessPanel() : bool
+    + fcmTokens() : HasMany
+    + pushNotifications() : HasMany
+  }
+
+  class UserRole <<Support>> {
+    + ADMIN : string
+    + CMS : string
+    + FINANCE : string
+    + CONSTRUCTION : string
+    --
+    + canAccessPanel(user) : bool
+    + canAccessKeuanganUmum(user) : bool
+    + canAccessKeuanganPembangunan(user) : bool
+    + canAccessCms(user) : bool
+  }
+
+  class FcmToken <<Entity>> {
+    - user_id : bigint {nullable}
+    - token : text
+    - token_hash : string
+    - is_active : boolean
+    --
+    + user() : BelongsTo
+  }
+
+  class NotificationSetting <<Singleton>> {
+    - notifications_enabled : boolean
+    - auto_weekly_pembangunan_enabled : boolean
+    - auto_routine_reminder_enabled : boolean
+    --
+    + instance() : NotificationSetting
+  }
+
+  class PushNotification <<Entity>> {
+    - created_by_user_id : bigint
+    - title : string
+    - body : text
+    - target_audience : string
+    - status : string
+    --
+    + createdBy() : BelongsTo
+  }
+}
+
+package "Keuangan & Transaksi" #E8FDE8 {
+
+  class Donation <<Entity>> {
+    - full_name : string
+    - phone : string
+    - category : enum
+    - amount : decimal
+    - source : enum
+    - payment_method : string
+    - receipt_path : string
+    --
+    + CATEGORY_INFAQ
+    + CATEGORY_ORPHANS
+    + CATEGORY_CONSTRUCTION
+  }
+
+  class Expense <<Entity>> {
+    - title : string
+    - amount : decimal
+    - expense_date : date
+    - notes : text
+    - scope : enum
+    --
+    + SCOPE_MASJID
+    + SCOPE_CONSTRUCTION
+  }
+
+  class FinanceScope <<Support>> {
+    - scope : string
+    --
+    + masjid() : FinanceScope
+    + construction() : FinanceScope
+    + donationsQuery() : Builder
+    + expensesQuery() : Builder
+  }
+
+  class FinanceMonthlyExport <<Support>> {
+    + streamDownloadFromFormState() : StreamedResponse
+  }
+
+  class ContactMessage <<Entity>> {
+    - name : string
+    - email : string
+    - message : text
+  }
+}
+
+package "CMS Halaman" #FFF8E8 {
+
+  class SiteSettings <<Singleton>>
+  class ProfilePageContent <<Singleton>>
+  class ActivitiesPageContent <<Singleton>> {
+    - routine_programs : json
+    - holiday_events : json
+    --
+    + instance() : ActivitiesPageContent
+  }
+  class DonationPageContent <<Singleton>>
+
+  class ActivityImageSync <<Support>> {
+    + resolveHolidayImages() : array
+    + resolveRoutineImages() : array
+    + displayStoredPaths() : array
+  }
+}
+
+package "CMS Beranda" #FDE8F4 {
+
+  class HomeHero <<Singleton>>
+  class HomeAbout <<Singleton>>
+  class HomeOfficerRoster <<Singleton>>
+  class HomePageMedia <<Singleton>>
+  class HomeConstructionHighlight <<Singleton>>
+  class HomeDonationPitch <<Singleton>>
+
+  class HomeActivitySection <<Singleton>> {
+    + items() : HasMany
+  }
+  class HomeActivityItem
+
+  class HomeSupportSection <<Singleton>> {
+    + cards() : HasMany
+  }
+  class HomeSupportCard
+
+  class HomeEventSection <<Singleton>> {
+    + events() : HasMany
+  }
+  class HomeUpcomingEvent
+}
+
+' Relasi entitas
+User "1" --> "0..*" FcmToken
+User "1" --> "0..*" PushNotification : membuat
+User ..> UserRole : memeriksa hak akses
+
+FinanceScope ..> Donation : filter kategori
+FinanceScope ..> Expense : filter scope
+FinanceMonthlyExport ..> FinanceScope : menggunakan
+
+ActivitiesPageContent ..> ActivityImageSync : sinkron foto
+
+HomeActivitySection "1" *-- "0..*" HomeActivityItem
+HomeSupportSection "1" *-- "0..*" HomeSupportCard
+HomeEventSection "1" *-- "0..*" HomeUpcomingEvent
+
+note bottom of Expense
+  scope memisahkan pengeluaran
+  operasional (masjid) dan
+  pembangunan (construction)
+end note
+
+note bottom of Donation
+  category construction dipetakan
+  ke modul Keuangan Pembangunan
+end note
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml Sequence-DonationOnline
+skinparam shadowing false
+title Sequence Diagram — Donasi Online (Website Publik)
+
+actor Jamaah as J
+participant "Halaman\n/donation" as View
+participant "DonationController" as Ctrl
+participant "Validator" as Val
+participant "Rupiah\n(Support)" as Rp
+participant "Donation\n(Model)" as Don
+database "Database" as DB
+participant "Storage\n(public)" as Store
+participant "Panel Keuangan\n(Filament)" as Panel
+
+J -> View : Buka halaman donasi
+View --> J : Form kategori, nominal, bukti transfer
+J -> View : Isi form & unggah bukti
+View -> Ctrl : POST /donation
+Ctrl -> Val : validate(input + receipt file)
+Val --> Ctrl : valid
+Ctrl -> Rp : parse(amount)
+Rp --> Ctrl : nominal integer
+Ctrl -> Store : store(receipt, public/receipts)
+Store --> Ctrl : receipt_path
+Ctrl -> Don : create(donation data)
+Don -> DB : INSERT donations
+DB --> Don : OK
+Don --> Ctrl : record saved
+Ctrl --> View : redirect + flash status
+View --> J : Pesan donasi berhasil
+
+note over Panel
+  Admin Keuangan / Panitia Pembangunan
+  melihat data pada resource Infaq
+  atau Pembangunan sesuai kategori
+end note
+
+Panel -> Don : query by category & source
+Don -> DB : SELECT
+DB --> Panel : daftar donasi
+
+@enduml

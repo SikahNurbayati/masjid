@@ -73,4 +73,32 @@ class ActivityImageSyncTest extends TestCase
 
         $this->assertSame('cms/activities/routine/live.jpg', $cover);
     }
+
+    public function test_display_paths_hide_bundled_defaults_when_cms_exists(): void
+    {
+        $paths = ActivityImageSync::displayStoredPaths([
+            'img/kegiatan1.jpg',
+            'img/kegiatan2.jpg',
+            'cms/activities/routine/a.jpg',
+            'cms/activities/routine/b.jpg',
+        ]);
+
+        $this->assertSame([
+            'cms/activities/routine/a.jpg',
+            'cms/activities/routine/b.jpg',
+        ], $paths);
+    }
+
+    public function test_display_paths_keep_bundled_when_no_cms_uploads(): void
+    {
+        $paths = ActivityImageSync::displayStoredPaths([
+            'img/kegiatan1.jpg',
+            'img/kegiatan2.jpg',
+        ]);
+
+        $this->assertSame([
+            'img/kegiatan1.jpg',
+            'img/kegiatan2.jpg',
+        ], $paths);
+    }
 }

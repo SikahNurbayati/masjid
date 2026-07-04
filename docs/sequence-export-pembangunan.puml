@@ -1,0 +1,31 @@
+@startuml Sequence-ExportPembangunan
+skinparam shadowing false
+title Sequence Diagram — Export Laporan Keuangan Pembangunan
+
+actor "Admin Keuangan /\nPanitia Pembangunan" as U
+participant "PembangunanRingkasan\n(Filament Page)" as Page
+participant "UserRole\n(Support)" as Role
+participant "FinanceScope\n(Support)" as Scope
+participant "FinanceMonthlyExport\n(Support)" as Export
+participant "Donation\n(Model)" as Don
+participant "Expense\n(Model)" as Exp
+database "Database" as DB
+
+U -> Page : Buka Ringkasan Pembangunan
+Page -> Role : canAccessKeuanganPembangunan()
+Role --> Page : true
+U -> Page : Pilih periode & klik Export
+Page -> Scope : construction()
+Scope --> Page : scope pembangunan
+Page -> Export : streamDownloadFromFormState(state, scope)
+Export -> Don : query category = construction
+Don -> DB : SELECT donations
+DB --> Export : data pemasukan
+Export -> Exp : query scope = construction
+Exp -> DB : SELECT expenses
+DB --> Export : data pengeluaran
+Export -> Export : generate spreadsheet
+Export --> Page : StreamedResponse (CSV/XLSX)
+Page --> U : File laporan terunduh
+
+@enduml

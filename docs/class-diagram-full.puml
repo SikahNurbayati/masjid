@@ -4,7 +4,7 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 skinparam linetype ortho
 
-title Class Diagram Lengkap\nSistem Informasi Website Masjid Annur
+title Class Diagram Lengkap\nSistem Informasi Masjid Jami Arrahmah
 
 package "Autentikasi & Notifikasi" {
 
@@ -67,6 +67,10 @@ package "Transaksi & Keuangan" {
     - amount : decimal
     - expense_date : date
     - notes : text
+    - scope : enum
+    --
+    + SCOPE_MASJID
+    + SCOPE_CONSTRUCTION
   }
 
   class ContactMessage <<Entity>> {

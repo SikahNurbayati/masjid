@@ -1,0 +1,30 @@
+@startuml Activity-CmsKegiatan
+skinparam shadowing false
+title Activity Diagram — Pengelolaan Kegiatan (CMS)
+
+|Admin Konten / Administrator|
+start
+:Login panel;
+:Buka Konten Manajemen\n→ Kegiatan & Jadwal;
+:Edit program rutin atau hari besar;
+:Unggah foto galeri / sampul;
+:Isi jadwal, deskripsi, flag beranda;
+:Klik Simpan;
+
+|Sistem|
+:Validasi form Filament;
+:Normalisasi jadwal & slug kegiatan;
+:Sinkronisasi foto sampul\ndengan galeri CMS;
+:Hapus foto bawaan img/\njika ada unggahan CMS;
+:Simpan ke ActivitiesPageContent\n(JSON routine_programs / holiday_events);
+:Clear cache halaman publik;
+
+|Admin Konten / Administrator|
+:Notifikasi berhasil disimpan;
+
+|Pengunjung Website|
+:Buka /activities atau detail kegiatan;
+:Lihat sampul & dokumentasi terbaru;
+stop
+
+@enduml

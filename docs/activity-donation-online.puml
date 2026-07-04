@@ -1,0 +1,36 @@
+@startuml Activity-DonationOnline
+skinparam shadowing false
+title Activity Diagram — Proses Donasi Online
+
+|Jamaah|
+start
+:Membuka halaman /donation;
+:Memilih kategori donasi;
+:Memasukkan data diri & nominal;
+:Memilih metode pembayaran;
+if (Salin nomor rekening?) then (ya)
+  :Klik tombol Copy;
+  :Sistem menyalin nomor rekening;
+  :Tampil notifikasi berhasil;
+else (tidak)
+endif
+:Melakukan transfer bank;
+:Unggah bukti transfer;
+if (Form lengkap & file valid?) then (tidak)
+  :Tampil pesan error validasi;
+  stop
+else (ya)
+endif
+
+|Sistem|
+:Validasi input & file bukti;
+:Parse nominal (format Rupiah);
+:Simpan bukti ke storage/public;
+:Simpan record Donation\n(source = website);
+:Redirect dengan pesan sukses;
+
+|Jamaah|
+:Melihat konfirmasi donasi terkirim;
+stop
+
+@enduml

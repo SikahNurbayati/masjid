@@ -1,0 +1,156 @@
+@startuml UseCase-Global-MasjidJamiArrahmah
+top to bottom direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor white
+  BorderColor #333333
+}
+skinparam rectangle {
+  BackgroundColor #FAFAFA
+  BorderColor #333333
+}
+skinparam actorStyle stickman
+
+title Use Case Diagram\nSistem Informasi Masjid Jami Arrahmah
+
+actor Jamaah as JM
+
+rectangle "Sistem Informasi Masjid Jami Arrahmah" {
+
+  rectangle "Website Publik" as WP {
+
+    usecase "Mengakses Informasi Publik" as UCInfo
+    usecase "Melakukan Donasi" as UCDonasi
+    usecase "Pilih Metode Pembayaran" as UCPayment
+    usecase "Mengatur Notifikasi Web" as UCNotifWeb
+    usecase "Izinkan Notifikasi Browser" as UCAllow
+    usecase "Registrasi Token Notifikasi" as UCRegToken
+    usecase "Mengirim Pesan Kontak" as UCContact
+
+  }
+
+  rectangle "Panel Administrasi" as PA {
+
+    usecase "Login Dashboard" as UCLogin
+    usecase "Logout Dashboard" as UCLogout
+    usecase "Kelola Akun Panel" as UCAkun
+
+    usecase "Kelola Informasi Publik" as UCKonten
+    usecase "Melihat Pesan Kontak\n(read-only)" as UCPesan
+
+    usecase "Kelola Notifikasi Push" as UCPush
+    usecase "Kirim Notifikasi Otomatis\n(H-1 & Rekap Pembangunan)" as UCAutoNotif
+
+    usecase "Kelola Infak" as UCDonInfak
+    usecase "Kelola Santunan Yatim" as UCDonYatim
+    usecase "Kelola Donasi Pembangunan" as UCDonPemb
+    usecase "Kelola Pengeluaran Operasional" as UCPengUmum
+    usecase "Kelola Pengeluaran Pembangunan" as UCPengPemb
+    usecase "Melihat Saldo Keuangan" as UCSaldo
+    usecase "Melihat Ringkasan Keuangan Umum" as UCRingUmum
+    usecase "Export Laporan Keuangan Umum" as UCExpUmum
+    usecase "Melihat Ringkasan Pembangunan" as UCRingPemb
+    usecase "Export Laporan Pembangunan" as UCExpPemb
+
+  }
+
+}
+
+' Aktor panel — di sisi kanan (seperti diagram referensi)
+actor "Administrator\nPenuh" as AP
+actor "Admin\nKonten" as AC
+actor "Admin\nKeuangan" as AK
+actor "Panitia\nPembangunan" as PB
+
+PA -[hidden]right- AP
+AP -[hidden]down- AC
+AC -[hidden]down- AK
+AK -[hidden]down- PB
+
+JM -[hidden]down- WP
+
+' ─── Jamaah → Website Publik ───────────────────────────────────
+JM --> UCInfo
+JM --> UCDonasi
+JM --> UCNotifWeb
+JM --> UCContact
+
+' ─── Include (Website Publik) ──────────────────────────────────
+UCDonasi ..> UCPayment : <<include>>
+UCNotifWeb ..> UCAllow : <<include>>
+UCNotifWeb ..> UCRegToken : <<include>>
+
+' ─── Include & Extend (Panel) ────────────────────────────────────
+UCPush ..> UCAutoNotif : <<include>>
+UCExpUmum .> UCRingUmum : <<extend>>
+UCExpPemb .> UCRingPemb : <<extend>>
+
+' ─── Alur data lintas batas (garis putus-putus) ────────────────
+UCContact ..> UCPesan : pesan
+UCNotifWeb ..> UCPush : token FCM
+UCDonasi ..> UCDonInfak : infak
+UCDonasi ..> UCDonYatim : santunan yatim
+UCDonasi ..> UCDonPemb : pembangunan
+UCKonten ..> UCInfo : konten
+UCAutoNotif ..> UCNotifWeb : kegiatan H-1\nrekap pembangunan
+
+' ─── Login / Logout — semua peran panel ────────────────────────
+AP --> UCLogin
+AC --> UCLogin
+AK --> UCLogin
+PB --> UCLogin
+
+AP --> UCLogout
+AC --> UCLogout
+AK --> UCLogout
+PB --> UCLogout
+
+' ─── Administrator Penuh ─────────────────────────────────────────
+AP --> UCAkun
+AP --> UCKonten
+AP --> UCPesan
+AP --> UCPush
+AP --> UCDonInfak
+AP --> UCDonYatim
+AP --> UCDonPemb
+AP --> UCPengUmum
+AP --> UCPengPemb
+AP --> UCSaldo
+AP --> UCRingUmum
+AP --> UCExpUmum
+AP --> UCRingPemb
+AP --> UCExpPemb
+
+' ─── Admin Konten ──────────────────────────────────────────────
+AC --> UCKonten
+AC --> UCPesan
+AC --> UCPush
+
+' ─── Admin Keuangan ────────────────────────────────────────────
+AK --> UCDonInfak
+AK --> UCDonYatim
+AK --> UCDonPemb
+AK --> UCPengUmum
+AK --> UCPengPemb
+AK --> UCSaldo
+AK --> UCRingUmum
+AK --> UCExpUmum
+AK --> UCRingPemb
+AK --> UCExpPemb
+
+' ─── Panitia Pembangunan (hanya modul pembangunan) ─────────────
+PB --> UCDonPemb
+PB --> UCPengPemb
+PB --> UCRingPemb
+PB --> UCExpPemb
+
+note right of PB
+  Hanya mengakses
+  Keuangan Pembangunan.
+  Tidak dapat mengakses
+  Infak, Santunan, Saldo,
+  CMS, atau Notifikasi.
+end note
+
+@enduml

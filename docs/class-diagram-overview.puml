@@ -4,7 +4,7 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 left to right direction
 
-title Class Diagram Overview\nSistem Informasi Website Masjid Annur
+title Class Diagram Overview\nSistem Informasi Masjid Jami Arrahmah
 
 package "Autentikasi & Notifikasi" #E8F4FD {
   class User
@@ -13,11 +13,15 @@ package "Autentikasi & Notifikasi" #E8F4FD {
   class NotificationSetting
 }
 
-package "Transaksi Publik" #E8FDE8 {
+package "Keuangan & Transaksi" #E8FDE8 {
   class Donation
   class Expense
+  class FinanceScope
   class ContactMessage
 }
+
+FinanceScope ..> Donation
+FinanceScope ..> Expense
 
 package "CMS Global" #FFF8E8 {
   class SiteSettings

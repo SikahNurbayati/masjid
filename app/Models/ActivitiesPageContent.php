@@ -290,7 +290,8 @@ class ActivitiesPageContent extends Model
     protected function normalizeRoutineForList(array $p): array
     {
         $rawImages = is_array($p['images'] ?? null) ? $p['images'] : [];
-        $images = $this->resolveImageList($rawImages);
+        $displayImages = ActivityImageSync::displayStoredPaths($rawImages);
+        $images = $this->resolveImageList($displayImages);
         $coverPath = ActivityImageSync::coverStoredPath(null, $rawImages);
         $coverUrl = $coverPath !== null
             ? CmsStorage::publicUrl($coverPath)
@@ -304,7 +305,7 @@ class ActivitiesPageContent extends Model
             'desc' => (string) ($p['desc'] ?? ''),
             'cover' => $coverUrl,
             'image' => $coverUrl,
-            'images' => $images !== [] ? $images : [CmsStorage::publicUrl('img/kegiatan1.jpg')],
+            'images' => $images,
         ];
     }
 
@@ -326,7 +327,11 @@ class ActivitiesPageContent extends Model
     protected function normalizeHolidayForList(array $e): array
     {
         $rawImages = is_array($e['images'] ?? null) ? $e['images'] : [];
-        $images = $this->resolveImageList($rawImages);
+        $displayImages = ActivityImageSync::displayStoredPaths(array_values(array_filter([
+            is_string($e['image'] ?? null) ? trim((string) $e['image']) : '',
+            ...$rawImages,
+        ], fn (string $path): bool => $path !== '')));
+        $images = $this->resolveImageList($displayImages);
         $coverPath = ActivityImageSync::coverStoredPath(
             is_string($e['image'] ?? null) ? $e['image'] : null,
             array_values(array_filter([
@@ -346,7 +351,7 @@ class ActivitiesPageContent extends Model
             'summary' => (string) ($e['summary'] ?? ''),
             'cover' => $imageUrl,
             'image' => $imageUrl,
-            'images' => $images !== [] ? $images : [$imageUrl],
+            'images' => $images,
         ];
     }
 

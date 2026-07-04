@@ -109,6 +109,26 @@ final class ActivityImageSync
     }
 
     /**
+     * Galeri tampilan: jika sudah ada unggahan CMS, abaikan foto bawaan img/kegiatan*.
+     *
+     * @param  list<mixed>  $paths
+     * @return list<string>
+     */
+    public static function displayStoredPaths(array $paths): array
+    {
+        $normalized = array_values(array_filter(array_map(function (mixed $path): string {
+            return is_string($path) ? trim($path) : '';
+        }, $paths), fn (string $path): bool => $path !== ''));
+
+        $cms = self::cmsPaths($normalized);
+        if ($cms !== []) {
+            return $cms;
+        }
+
+        return $normalized;
+    }
+
+    /**
      * @param  list<string>  $paths
      * @return list<string>
      */

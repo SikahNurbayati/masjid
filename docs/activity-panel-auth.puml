@@ -1,0 +1,44 @@
+@startuml Activity-PanelAuth
+skinparam shadowing false
+title Activity Diagram — Autentikasi & Otorisasi Panel
+
+start
+:Pengguna membuka beranda website;
+:Klik tombol Sign in;
+:Sistem memberi session panel_entry;
+:Redirect ke halaman login Filament;
+
+if (Kredensial benar?) then (tidak)
+  :Tampilkan pesan login gagal;
+  stop
+else (ya)
+endif
+
+:Autentikasi user;
+if (Role termasuk panelRoles?) then (tidak)
+  :Logout & tampilkan 403;
+  stop
+else (ya)
+endif
+
+partition "Akses modul sesuai peran" {
+  if (Role?) then (Administrator Penuh)
+    :Akses semua modul panel;
+  elseif (Admin Konten) then
+    :Akses Konten Manajemen & Notifikasi;
+  elseif (Admin Keuangan) then
+    :Akses Keuangan umum & pembangunan;
+  elseif (Panitia Pembangunan) then
+    :Akses Keuangan pembangunan saja;
+  endif
+}
+
+if (Mengakses URL modul terlarang?) then (ya)
+  :Blokir akses (403);
+  stop
+else (tidak)
+  :Tampilkan dashboard & menu sesuai hak;
+  stop
+endif
+
+@enduml
