@@ -1,0 +1,24 @@
+{
+  "name": "Masjid Jami Arrahmah",
+  "short_name": "Arrahmah",
+  "description": "Website resmi Masjid Jami Arrahmah.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0f0e",
+  "theme_color": "#ac9454",
+  "icons": [
+    {
+      "src": "/img/logo1.png",
+      "sizes": "250x250",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/img/logo.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
