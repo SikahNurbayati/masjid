@@ -104,6 +104,9 @@ class PengaturanNotifikasi extends NotifikasiPage
             'notifications_enabled' => (bool) ($state['notifications_enabled'] ?? true),
             'prompt_on_load' => (bool) ($state['prompt_on_load'] ?? true),
             'auto_weekly_pembangunan_enabled' => (bool) ($state['auto_weekly_pembangunan_enabled'] ?? true),
+            'auto_weekly_pembangunan_day' => NotificationSchedule::normalizeDay(
+                $state['auto_weekly_pembangunan_day'] ?? null,
+            ),
             'auto_weekly_pembangunan_time' => NotificationSchedule::normalizeFromPickerState(
                 $state['auto_weekly_pembangunan_time'] ?? null,
                 NotificationSchedule::DEFAULT_WEEKLY_PEMBANGUNAN_TIME,

@@ -1479,4 +1479,3 @@
 		})();
 	</script>
 @endsection
-

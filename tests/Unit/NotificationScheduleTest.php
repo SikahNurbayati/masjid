@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\NotificationSetting;
 use App\Support\NotificationSchedule;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\Test;
@@ -57,5 +58,17 @@ class NotificationScheduleTest extends TestCase
                 '08:00',
             ),
         );
+    }
+
+    #[Test]
+    public function it_matches_the_configured_weekly_pembangunan_day(): void
+    {
+        $settings = new NotificationSetting(['auto_weekly_pembangunan_day' => 2]);
+        $tuesday = Carbon::parse('2026-05-19 09:00:00', NotificationSchedule::TIMEZONE);
+        $friday = Carbon::parse('2026-05-22 09:00:00', NotificationSchedule::TIMEZONE);
+
+        $this->assertTrue(NotificationSchedule::isWeeklyPembangunanDay($settings, $tuesday));
+        $this->assertFalse(NotificationSchedule::isWeeklyPembangunanDay($settings, $friday));
+        $this->assertSame(5, NotificationSchedule::normalizeDay('invalid'));
     }
 }

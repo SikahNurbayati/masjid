@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\NotificationSchedule;
 use Illuminate\Database\Eloquent\Model;
 
 class NotificationSetting extends Model
@@ -10,6 +11,7 @@ class NotificationSetting extends Model
         'notifications_enabled',
         'prompt_on_load',
         'auto_weekly_pembangunan_enabled',
+        'auto_weekly_pembangunan_day',
         'auto_weekly_pembangunan_time',
         'auto_routine_reminder_enabled',
         'auto_routine_reminder_time',
@@ -27,6 +29,7 @@ class NotificationSetting extends Model
             'notifications_enabled' => 'bool',
             'prompt_on_load' => 'bool',
             'auto_weekly_pembangunan_enabled' => 'bool',
+            'auto_weekly_pembangunan_day' => 'integer',
             'auto_routine_reminder_enabled' => 'bool',
         ];
     }
@@ -50,6 +53,7 @@ class NotificationSetting extends Model
             'notifications_enabled' => true,
             'prompt_on_load' => true,
             'auto_weekly_pembangunan_enabled' => true,
+            'auto_weekly_pembangunan_day' => NotificationSchedule::DEFAULT_WEEKLY_PEMBANGUNAN_DAY,
             'auto_weekly_pembangunan_time' => '09:00',
             'auto_routine_reminder_enabled' => true,
             'auto_routine_reminder_time' => '08:00',
