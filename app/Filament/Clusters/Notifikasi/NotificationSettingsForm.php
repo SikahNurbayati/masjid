@@ -8,6 +8,7 @@ use App\Support\CmsImageUploadDefaults;
 use App\Support\NotificationSchedule;
 use App\Support\PushNotificationMedia;
 use App\Support\PushNotificationPageOptions;
+use App\Support\RoutineSchedule;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -58,9 +59,14 @@ final class NotificationSettingsForm
                 ->schema([
                     Toggle::make('auto_weekly_pembangunan_enabled')
                         ->label('Rekap donasi pembangunan')
-                        ->helperText('Dikirim setiap Jumat. Isi: total minggu ini + total keseluruhan. Klik → halaman donasi.')
+                        ->helperText('Dikirim setiap minggu pada hari dan jam yang dipilih. Isi: total minggu ini + total keseluruhan. Klik → halaman donasi.')
                         ->default(true)
                         ->live(),
+                    Select::make('auto_weekly_pembangunan_day')
+                        ->label('Hari kirim rekap pembangunan')
+                        ->options(RoutineSchedule::DAY_OPTIONS)
+                        ->default(NotificationSchedule::DEFAULT_WEEKLY_PEMBANGUNAN_DAY)
+                        ->required(),
                     DateTimePicker::make('auto_weekly_pembangunan_time')
                         ->label('Jam kirim rekap pembangunan (WIB)')
                         ->date(false)
@@ -69,7 +75,7 @@ final class NotificationSettingsForm
                         ->displayFormat('H:i')
                         ->minutesStep(5)
                         ->default(NotificationSchedule::DEFAULT_WEEKLY_PEMBANGUNAN_TIME)
-                        ->helperText('Contoh: 09:00 untuk pagi hari Jumat.'),
+                        ->helperText('Contoh: 09:00 untuk pengiriman pada pagi hari.'),
                     Toggle::make('auto_routine_reminder_enabled')
                         ->label('Pengingat H-1 kegiatan rutin')
                         ->helperText('Dikirim setiap hari pada jam yang Anda atur. Hanya kegiatan yang diaktifkan di menu Pengingat H-1. Klik → halaman kegiatan.')

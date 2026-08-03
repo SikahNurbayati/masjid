@@ -15,6 +15,8 @@ final class NotificationSchedule
 
     public const DEFAULT_WEEKLY_PEMBANGUNAN_TIME = '09:00';
 
+    public const DEFAULT_WEEKLY_PEMBANGUNAN_DAY = 5;
+
     public const DEFAULT_ROUTINE_REMINDER_TIME = '08:00';
 
     public static function normalizeSendTime(mixed $value, ?string $fallback = null): string
@@ -40,6 +42,27 @@ final class NotificationSchedule
             $settings->auto_weekly_pembangunan_time,
             self::DEFAULT_WEEKLY_PEMBANGUNAN_TIME,
         ));
+    }
+
+    public static function normalizeDay(mixed $value, int $fallback = self::DEFAULT_WEEKLY_PEMBANGUNAN_DAY): int
+    {
+        $day = filter_var($value, FILTER_VALIDATE_INT);
+
+        return $day !== false && $day >= 0 && $day <= 6 ? $day : $fallback;
+    }
+
+    public static function weeklyPembangunanDay(?NotificationSetting $settings = null): int
+    {
+        $settings ??= NotificationSetting::instance();
+
+        return self::normalizeDay($settings->auto_weekly_pembangunan_day);
+    }
+
+    public static function isWeeklyPembangunanDay(?NotificationSetting $settings = null, ?Carbon $now = null): bool
+    {
+        $now ??= now(self::TIMEZONE);
+
+        return (int) $now->copy()->timezone(self::TIMEZONE)->format('w') === self::weeklyPembangunanDay($settings);
     }
 
     public static function routineReminderTime(?NotificationSetting $settings = null): string
@@ -99,7 +122,10 @@ final class NotificationSchedule
 
     public static function weeklyPembangunanLabel(?NotificationSetting $settings = null): string
     {
-        return 'Setiap Jumat pukul '.self::formatWib(self::weeklyPembangunanTime($settings));
+        $settings ??= NotificationSetting::instance();
+
+        return 'Setiap '.RoutineSchedule::labelForDay(self::weeklyPembangunanDay($settings))
+            .' pukul '.self::formatWib(self::weeklyPembangunanTime($settings));
     }
 
     public static function routineReminderLabel(?NotificationSetting $settings = null): string

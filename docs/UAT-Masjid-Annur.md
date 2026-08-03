@@ -91,18 +91,24 @@
 
 ---
 
-### F. UAT — Website Publik (Verifikasi Integrasi)
+### F. UAT — Peran Jamaah / Website Publik
 
-*Diuji setelah perubahan oleh Admin Konten; dapat dilakukan oleh penguji CMS atau Super Admin.*
+*Diuji dari sisi pengguna umum atau jamaah tanpa login ke panel administrasi.*
 
 | No | ID | Halaman | Langkah Uji | Hasil yang Diharapkan | Hasil Aktual | Status |
 |----|-----|---------|-------------|----------------------|--------------|--------|
-| WP-01 | Beranda | Buka `/` | Hero, jadwal salat, section donasi & kegiatan tampil | | |
-| WP-02 | Profil | Buka `/profile` | Sejarah, visi-misi, struktur tampil | | |
-| WP-03 | Kegiatan | Buka `/activities` | Tab Pengajian Rutin & Hari Besar berfungsi; filter tahun menyesuaikan isi | | |
-| WP-04 | Donasi | Buka `/donation` | Form donasi dapat diisi & dikirim; muncul pesan sukses | | |
-| WP-05 | Kontak | Buka `/contact` | Form pesan dapat dikirim | | |
-| WP-06 | Responsif | Uji di mobile 390px | Semua halaman tidak overflow horizontal; header brand center | | |
+| JM-01 | Beranda | Buka `/` | 1. Buka halaman beranda<br>2. Periksa hero, jadwal salat, info donasi, dan kegiatan | — | Informasi utama masjid tampil dengan baik | | |
+| JM-02 | Navigasi | Gunakan menu header | 1. Klik menu Beranda, Profil, Kegiatan, Donasi, Kontak<br>2. Periksa perpindahan halaman | — | Setiap menu mengarah ke halaman yang sesuai | | |
+| JM-03 | Profil | Buka `/profile` | 1. Buka halaman profil<br>2. Periksa sejarah, visi-misi, dan struktur/identitas masjid | — | Informasi profil masjid tampil lengkap | | |
+| JM-04 | Kegiatan | Buka `/activities` | 1. Buka halaman kegiatan<br>2. Periksa tab Pengajian Rutin dan Hari Besar<br>3. Buka salah satu detail kegiatan | — | Daftar dan detail kegiatan tampil sesuai data | | |
+| JM-05 | Donasi | Buka `/donation` | 1. Buka halaman donasi<br>2. Periksa kategori donasi dan metode pembayaran | — | Kategori donasi dan metode pembayaran tampil | | |
+| JM-06 | Donasi | Kirim donasi valid | 1. Isi nama, nomor telepon/alamat jika ada, kategori, nominal, metode pembayaran<br>2. Unggah bukti pembayaran<br>3. Klik Kirim | Donasi Rp 50.000, bukti JPG/PNG/PDF | Donasi berhasil dikirim dan muncul pesan sukses | | |
+| JM-07 | Donasi | Validasi form donasi | 1. Buka halaman donasi<br>2. Kosongkan field wajib atau tidak unggah bukti pembayaran<br>3. Klik Kirim | Data tidak lengkap | Sistem menampilkan pesan kesalahan pada field yang wajib diisi | | |
+| JM-08 | Kontak | Kirim pesan valid | 1. Buka `/contact`<br>2. Isi nama, email, dan pesan<br>3. Klik Kirim | Nama, email valid, isi pesan | Pesan berhasil dikirim dan tersimpan | | |
+| JM-09 | Kontak | Validasi form kontak | 1. Buka `/contact`<br>2. Kosongkan form atau isi email tidak valid<br>3. Klik Kirim | Email tidak valid / field kosong | Sistem menampilkan pesan kesalahan | | |
+| JM-10 | Notifikasi | Izinkan notifikasi web | 1. Buka website pada browser yang mendukung notifikasi<br>2. Izinkan notifikasi saat pop-up muncul atau klik tombol **Izinkan notifikasi** jika diperlukan | Izin notifikasi diberikan | Token perangkat terdaftar dan perangkat dapat menerima notifikasi jika FCM aktif | | |
+| JM-11 | Notifikasi | Tolak notifikasi web | 1. Buka website<br>2. Tolak permintaan izin notifikasi dari browser | Izin ditolak | Notifikasi tidak diaktifkan untuk perangkat tersebut | | |
+| JM-12 | Responsif | Uji tampilan mobile | 1. Buka beranda, profil, kegiatan, donasi, dan kontak di mobile 390px<br>2. Periksa layout dan form | — | Tampilan rapi, tidak overflow horizontal, dan form dapat digunakan | | |
 
 ---
 
@@ -113,8 +119,8 @@
 | Super Admin | 18 | | | |
 | Konten Manajemen | 13 | | | |
 | Keuangan | 14 | | | |
-| Website Publik | 6 | | | |
-| **Total** | **51** | | | |
+| Jamaah / Website Publik | 12 | | | |
+| **Total** | **57** | | | |
 
 **Kesimpulan UAT:** *(diisi setelah pengujian)*
 

@@ -51,7 +51,7 @@ Artisan::command('notifications:weekly-pembangunan', function (AutomatedPushNoti
         return;
     }
 
-    $this->comment('Tidak ada notifikasi pembangunan mingguan yang dikirim (bukan Jumat, sudah terkirim, atau dinonaktifkan).');
+    $this->comment('Tidak ada notifikasi pembangunan mingguan yang dikirim (belum jadwalnya, sudah terkirim, atau dinonaktifkan).');
 })->purpose('Kirim push otomatis rekap donasi pembangunan (uji/manual)');
 
 Artisan::command('notifications:routine-reminders', function (AutomatedPushNotificationService $service) {
@@ -83,7 +83,7 @@ Artisan::command('notifications:dispatch-automated', function (AutomatedPushNoti
     }
 
     if (
-        $now->isFriday()
+        NotificationSchedule::isWeeklyPembangunanDay($settings, $now)
         && NotificationSchedule::isSendWindowOpen(
             NotificationSchedule::weeklyPembangunanTime($settings),
             $now,

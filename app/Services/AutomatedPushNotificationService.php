@@ -24,7 +24,7 @@ class AutomatedPushNotificationService
 
         $now = now(NotificationSchedule::TIMEZONE);
 
-        if (! $now->isFriday()) {
+        if (! NotificationSchedule::isWeeklyPembangunanDay($settings, $now)) {
             return false;
         }
 

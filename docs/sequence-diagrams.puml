@@ -1,0 +1,225 @@
+@startuml
+title Sequence Diagram Login Panel Admin
+
+actor "Admin/Super Admin" as Admin
+boundary "Halaman Sign-in" as SignIn
+boundary "Login Filament" as Login
+control "Laravel Auth" as Auth
+control "EnsurePanelAccess" as Access
+control "UserRole" as Role
+database "users" as Users
+boundary "Dashboard Admin" as Dashboard
+
+Admin -> SignIn: Membuka /admin/sign-in
+SignIn -> SignIn: PanelEntry::grant()
+SignIn --> Login: Redirect ke halaman login
+Admin -> Login: Mengisi email dan kata sandi
+Login -> Auth: Validasi kredensial
+Auth -> Users: Cari user berdasarkan email
+Users --> Auth: Data user
+
+alt Kredensial tidak valid
+    Auth --> Login: Autentikasi gagal
+    Login --> Admin: Tampilkan pesan kesalahan
+else Kredensial valid
+    Auth --> Login: Autentikasi berhasil
+    Login -> Access: Periksa akses panel
+    Access -> Role: canAccessPanel(user)
+    Role --> Access: true / false
+    alt Role tidak diizinkan
+        Access --> Login: Tolak akses
+        Login --> Admin: Tampilkan pesan akses ditolak
+    else Role diizinkan
+        Access --> Dashboard: Masuk dashboard
+        Dashboard -> Role: Tentukan menu berdasarkan role
+        Role --> Dashboard: Menu sesuai hak akses
+        Dashboard --> Admin: Tampilkan dashboard
+    end
+end
+@enduml
+
+@startuml
+title Sequence Diagram Mengirim Pesan Kontak
+
+actor "Jamaah" as Jamaah
+boundary "Halaman Kontak" as ContactPage
+control "ContactController" as Controller
+control "Validator" as Validator
+entity "ContactMessage" as ContactMessage
+database "contact_messages" as DB
+
+Jamaah -> ContactPage: Isi dan kirim form kontak
+ContactPage -> Controller: POST /contact
+Controller -> Validator: Validasi input
+alt Data tidak valid
+    Validator --> Controller: Error validasi
+    Controller --> ContactPage: Redirect dengan pesan error
+else Data valid
+    Validator --> Controller: Data valid
+    Controller -> ContactMessage: create(data)
+    ContactMessage -> DB: Simpan pesan
+    DB --> ContactMessage: Pesan tersimpan
+    Controller --> ContactPage: Redirect berhasil
+end
+@enduml
+
+@startuml
+title Sequence Diagram Mengaktifkan Notifikasi Web
+
+actor "Jamaah" as Jamaah
+boundary "Browser/PWA" as Browser
+control "Firebase Script" as Script
+control "Service Worker" as SW
+control "Firebase Messaging" as FCM
+control "FcmController" as Controller
+entity "FcmToken" as TokenModel
+database "fcm_tokens" as DB
+
+Jamaah -> Browser: Klik Izinkan notifikasi
+Browser -> Script: requestPermission()
+alt Browser tidak mendukung / iOS bukan PWA
+    Script --> Browser: Tampilkan arahan
+else Browser mendukung
+    Script -> Browser: Notification.requestPermission()
+    alt Izin ditolak
+        Browser --> Script: denied
+        Script --> Browser: Tampilkan notifikasi diblokir
+    else Izin diberikan
+        Browser --> Script: granted
+        Script -> SW: Register service worker
+        SW --> Script: Aktif
+        Script -> FCM: getToken()
+        FCM --> Script: Token FCM
+        Script -> Controller: POST /fcm/register
+        Controller -> TokenModel: updateOrCreate()
+        TokenModel -> DB: Simpan token
+        DB --> TokenModel: Tersimpan
+        Controller --> Script: ok
+    end
+end
+@enduml
+
+@startuml
+title Sequence Diagram Melakukan Donasi Online
+
+actor "Jamaah" as Jamaah
+boundary "Halaman Donasi" as DonationPage
+control "DonationController" as Controller
+control "Validator" as Validator
+control "Storage Public" as Storage
+entity "Donation" as Donation
+database "donations" as DB
+
+Jamaah -> DonationPage: Kirim form donasi dan bukti transfer
+DonationPage -> Controller: POST /donation
+Controller -> Validator: Validasi input dan file
+alt Data tidak valid
+    Validator --> Controller: Error validasi
+    Controller --> DonationPage: Kembali dengan error
+else Data valid
+    Controller -> Storage: Simpan receipt
+    Storage --> Controller: receipt_path
+    Controller -> Donation: create(source=website)
+    Donation -> DB: Simpan donasi
+    DB --> Donation: Tersimpan
+    Controller --> DonationPage: Status berhasil
+end
+@enduml
+
+@startuml
+title Sequence Diagram Kelola dan Kirim Notifikasi Push
+
+actor "Admin Konten/Super Admin" as Admin
+boundary "Panel Notifikasi" as Panel
+control "Notification Controller" as Controller
+entity "PushNotification" as Notification
+database "Basis Data" as DB
+control "SendPushNotificationJob" as Job
+control "FcmNotificationService" as Service
+control "Firebase Cloud Messaging" as FCM
+boundary "Browser Jamaah" as Browser
+
+Admin -> Panel: Isi dan kirim notifikasi
+Panel -> Controller: Mengirim data notifikasi
+Controller -> Controller: Memvalidasi data notifikasi
+alt Data tidak valid
+    Controller --> Panel: Mengembalikan pesan kesalahan
+else Data valid
+    Controller -> Notification: Menyiapkan data notifikasi
+    Notification -> DB: Menyimpan notifikasi dengan status antre
+    DB --> Notification: Notifikasi tersimpan
+    Controller -> Job: Menjalankan job pengiriman
+    Controller --> Panel: Notifikasi berhasil dijadwalkan
+    note over Job
+        Job berjalan di latar belakang.
+        Hasil akhir tersimpan sebagai status notifikasi.
+    end note
+    Job -> Service: Memproses pengiriman notifikasi
+    Service -> DB: Mengambil token aktif sesuai target
+    DB --> Service: Daftar token aktif
+    alt Token tidak tersedia
+        Service --> Job: Tidak ada perangkat aktif
+        Job -> DB: Memperbarui status menjadi gagal
+    else Token tersedia
+        Service -> FCM: Mengirim pesan ke token perangkat
+        FCM ->> Browser: Mengirim notifikasi ke perangkat jamaah
+        FCM --> Service: Mengembalikan hasil pengiriman
+        Service -> DB: Menonaktifkan token tidak valid jika ada
+        Service --> Job: Statistik berhasil dan gagal
+        Job -> DB: Memperbarui status terkirim, sebagian, atau gagal
+    end
+    opt Admin melihat riwayat notifikasi
+        Admin -> Panel: Membuka riwayat notifikasi
+        Panel -> Controller: Meminta status pengiriman
+        Controller -> DB: Mengambil data notifikasi
+        DB --> Controller: Status dan statistik pengiriman
+        Controller --> Panel: Menampilkan riwayat notifikasi
+    end
+end
+@enduml
+
+@startuml
+title Sequence Diagram Kelola Transaksi Keuangan
+
+actor "Admin Keuangan/Admin Pembangunan/Super Admin" as Admin
+boundary "Panel Keuangan Filament" as Panel
+control "Resource/Form Keuangan" as Resource
+control "Validator" as Validator
+entity "Donation/Expense" as Model
+database "donations / expenses" as DB
+control "FinanceSummary" as Summary
+
+Admin -> Panel: Tambah/ubah/hapus transaksi
+Panel -> Resource: Submit aksi
+Resource -> Validator: Validasi input
+alt Data tidak valid
+    Validator --> Resource: Error validasi
+    Panel --> Admin: Tampilkan error
+else Data valid
+    Resource -> Model: Simpan/hapus data
+    Model -> DB: Insert/update/delete
+    DB --> Model: Perubahan tersimpan
+    Model -> Summary: Hitung ulang saat dibutuhkan
+    Panel --> Admin: Notifikasi berhasil
+end
+@enduml
+
+@startuml
+title Sequence Diagram Export Laporan Keuangan
+
+actor "Admin Keuangan/Super Admin" as Admin
+boundary "Form Export Keuangan" as Form
+control "FinanceMonthlyExport" as Export
+database "donations" as Donations
+database "expenses" as Expenses
+boundary "File XLSX/CSV" as File
+
+Admin -> Form: Pilih periode laporan
+Form -> Export: resolvePeriod()
+Export -> Donations: Ambil data pemasukan
+Export -> Expenses: Ambil data pengeluaran
+Donations --> Export: Data donasi
+Expenses --> Export: Data pengeluaran
+Export -> File: Buat file laporan
+File --> Admin: Download laporan
+@enduml
