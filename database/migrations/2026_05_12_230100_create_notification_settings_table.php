@@ -17,6 +17,7 @@ return new class extends Migration
             $table->boolean('prompt_on_load')->default(true);
 
             $table->boolean('auto_weekly_pembangunan_enabled')->default(true);
+            $table->unsignedTinyInteger('auto_weekly_pembangunan_day')->default(5);
             $table->time('auto_weekly_pembangunan_time')->default('09:00:00');
 
             $table->boolean('auto_routine_reminder_enabled')->default(true);
