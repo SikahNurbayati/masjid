@@ -6,6 +6,7 @@ use App\Support\ActivityImageSync;
 use App\Support\CmsStorage;
 use App\Support\RoutineProgramSchedule;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ActivitiesPageContent extends Model
 {
@@ -30,6 +31,22 @@ class ActivitiesPageContent extends Model
             'routine_programs' => 'array',
             'holiday_events' => 'array',
         ];
+    }
+
+    public function routineActivityRecords(): HasMany
+    {
+        return $this->hasMany(
+            RoutineActivity::class,
+            'activities_page_content_id',
+        );
+    }
+
+    public function holidayEventRecords(): HasMany
+    {
+        return $this->hasMany(
+            HolidayEvent::class,
+            'activities_page_content_id',
+        );
     }
 
     public static function instance(): self
