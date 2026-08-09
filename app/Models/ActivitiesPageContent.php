@@ -7,6 +7,7 @@ use App\Support\CmsStorage;
 use App\Support\RoutineProgramSchedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Schema;
 
 class ActivitiesPageContent extends Model
 {
@@ -174,8 +175,8 @@ class ActivitiesPageContent extends Model
             'routineDescription' => $this->routine_description ?: $d['routine_description'],
             'routineTabLabel' => $this->routine_tab_label ?: $d['routine_tab_label'],
             'holidayTabLabel' => $this->holiday_tab_label ?: $d['holiday_tab_label'],
-            'routinePrograms' => array_map(fn (array $p): array => $this->normalizeRoutineForList($p), $this->rawRoutinePrograms()),
-            'holidayEvents' => array_map(fn (array $e): array => $this->normalizeHolidayForList($e), $this->rawHolidayEvents()),
+            'routinePrograms' => array_map(fn (array $p): array => $this->normalizeRoutineForList($p), $this->resolvedRoutinePrograms()),
+            'holidayEvents' => array_map(fn (array $e): array => $this->normalizeHolidayForList($e), $this->resolvedHolidayEvents()),
             'years' => $this->resolvedYears(),
         ];
     }
@@ -185,7 +186,7 @@ class ActivitiesPageContent extends Model
      */
     public function resolvedYears(): array
     {
-        $years = collect($this->rawHolidayEvents())
+        $years = collect($this->resolvedHolidayEvents())
             ->pluck('year')
             ->filter(fn ($y) => $y !== null && $y !== '')
             ->map(fn ($y): int => (int) $y)
@@ -221,6 +222,110 @@ class ActivitiesPageContent extends Model
         $rows = is_array($this->holiday_events) ? $this->holiday_events : [];
 
         return $rows !== [] ? $rows : self::defaultAttributes()['holiday_events'];
+    }
+
+    /**
+     * Data untuk pembacaan publik. JSON lama menjadi fallback sampai hasil
+     * backfill tersedia lengkap di tabel relasional.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function resolvedRoutinePrograms(): array
+    {
+        $fallback = $this->rawRoutinePrograms();
+        if (! Schema::hasTable('routine_activities')) {
+            return $fallback;
+        }
+
+        $records = $this->routineActivityRecords()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        if (! $this->hasCompleteBackfill($fallback, $records->pluck('legacy_id')->all())) {
+            return $fallback;
+        }
+
+        return $records
+            ->where('is_active', true)
+            ->map(function (RoutineActivity $activity): array {
+                $images = is_array($activity->images) ? $activity->images : [];
+                if ($activity->cover_image && ! in_array($activity->cover_image, $images, true)) {
+                    array_unshift($images, $activity->cover_image);
+                }
+
+                $schedule = trim((string) $activity->schedule_label);
+                if ($schedule === '') {
+                    $schedule = RoutineProgramSchedule::buildDisplaySchedule(
+                        $activity->day_of_week,
+                        RoutineProgramSchedule::normalizeTimeString($activity->start_time),
+                        RoutineProgramSchedule::normalizeTimeString($activity->end_time),
+                    );
+                }
+
+                return array_merge(
+                    is_array($activity->legacy_payload) ? $activity->legacy_payload : [],
+                    [
+                        'id' => $activity->legacy_id,
+                        'title' => $activity->title,
+                        'day_of_week' => $activity->day_of_week,
+                        'schedule' => $schedule,
+                        'speaker' => $activity->speaker,
+                        'desc' => $activity->description,
+                        'images' => $images,
+                        'show_on_homepage' => $activity->show_on_homepage,
+                        'push_reminder_enabled' => $activity->push_reminder_enabled,
+                    ],
+                );
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function resolvedHolidayEvents(): array
+    {
+        $fallback = $this->rawHolidayEvents();
+        if (! Schema::hasTable('holiday_events')) {
+            return $fallback;
+        }
+
+        $records = $this->holidayEventRecords()
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        if (! $this->hasCompleteBackfill($fallback, $records->pluck('legacy_id')->all())) {
+            return $fallback;
+        }
+
+        return $records
+            ->where('is_active', true)
+            ->map(function (HolidayEvent $event): array {
+                $images = is_array($event->images) ? $event->images : [];
+                if ($event->cover_image && ! in_array($event->cover_image, $images, true)) {
+                    array_unshift($images, $event->cover_image);
+                }
+
+                return array_merge(
+                    is_array($event->legacy_payload) ? $event->legacy_payload : [],
+                    [
+                        'id' => $event->legacy_id,
+                        'year' => $event->event_year,
+                        'title' => $event->title,
+                        'date' => $event->event_date?->format('Y-m-d') ?? '',
+                        'summary' => $event->summary,
+                        'image' => $event->cover_image,
+                        'images' => $images,
+                        'show_on_homepage' => $event->show_on_homepage,
+                        'push_reminder_enabled' => $event->push_reminder_enabled,
+                    ],
+                );
+            })
+            ->values()
+            ->all();
     }
 
     /**
@@ -285,7 +390,7 @@ class ActivitiesPageContent extends Model
 
     public function findItem(string $type, string $id): ?array
     {
-        $rows = $type === 'holiday' ? $this->rawHolidayEvents() : $this->rawRoutinePrograms();
+        $rows = $type === 'holiday' ? $this->resolvedHolidayEvents() : $this->resolvedRoutinePrograms();
         foreach ($rows as $row) {
             if (! is_array($row)) {
                 continue;
@@ -298,6 +403,29 @@ class ActivitiesPageContent extends Model
         }
 
         return null;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $fallback
+     * @param  list<mixed>  $storedLegacyIds
+     */
+    protected function hasCompleteBackfill(array $fallback, array $storedLegacyIds): bool
+    {
+        if ($storedLegacyIds === []) {
+            return false;
+        }
+
+        $expectedIds = collect($fallback)
+            ->map(fn (array $row): string => trim((string) ($row['id'] ?? $row['legacy_id'] ?? '')))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($expectedIds->count() !== count($fallback)) {
+            return false;
+        }
+
+        return $expectedIds->diff(array_map('strval', $storedLegacyIds))->isEmpty();
     }
 
     /**
