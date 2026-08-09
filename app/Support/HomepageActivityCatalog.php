@@ -23,7 +23,7 @@ final class HomepageActivityCatalog
         $page ??= ActivitiesPageContent::instance();
         $cards = [];
 
-        foreach ($page->rawRoutinePrograms() as $program) {
+        foreach ($page->resolvedRoutinePrograms() as $program) {
             if (! is_array($program) || ! self::isFeatured($program)) {
                 continue;
             }
@@ -31,7 +31,7 @@ final class HomepageActivityCatalog
             $cards[] = self::cardFromRoutine($program);
         }
 
-        foreach ($page->rawHolidayEvents() as $event) {
+        foreach ($page->resolvedHolidayEvents() as $event) {
             if (! is_array($event) || ! self::isFeatured($event)) {
                 continue;
             }
@@ -52,7 +52,7 @@ final class HomepageActivityCatalog
 
         $occurrences = [];
 
-        foreach ($page->rawRoutinePrograms() as $program) {
+        foreach ($page->resolvedRoutinePrograms() as $program) {
             if (! is_array($program)) {
                 continue;
             }
@@ -70,7 +70,7 @@ final class HomepageActivityCatalog
             ];
         }
 
-        foreach ($page->rawHolidayEvents() as $event) {
+        foreach ($page->resolvedHolidayEvents() as $event) {
             if (! is_array($event)) {
                 continue;
             }
@@ -239,9 +239,6 @@ final class HomepageActivityCatalog
         return route('activities.show', ['type' => $type, 'id' => $id]);
     }
 
-    /**
-     * @param  mixed  $images
-     */
     protected static function resolveCoverImage(mixed $images, mixed $cover = null): string
     {
         $stored = ActivityImageSync::coverStoredPath(

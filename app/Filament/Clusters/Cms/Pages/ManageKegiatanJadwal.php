@@ -6,8 +6,9 @@ use App\Filament\Clusters\Cms\ActivitiesPageContentForm;
 use App\Filament\Clusters\Cms\CmsPage;
 use App\Models\ActivitiesPageContent;
 use App\Support\ActivityImageSync;
-use App\Support\CmsPublishedDefaults;
+use App\Support\ActivityNormalizedSync;
 use App\Support\CmsMediaPath;
+use App\Support\CmsPublishedDefaults;
 use App\Support\CmsStorage;
 use App\Support\HolidayEventSlug;
 use App\Support\HomepageActivityCatalog;
@@ -21,6 +22,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ManageKegiatanJadwal extends CmsPage
@@ -267,9 +269,13 @@ class ManageKegiatanJadwal extends CmsPage
         $fillable = (new ActivitiesPageContent)->getFillable();
         $payload = Arr::only($state, $fillable);
 
-        $record = ActivitiesPageContent::instance();
-        $record->fill($payload);
-        $record->save();
+        DB::transaction(function () use ($payload): void {
+            $record = ActivitiesPageContent::instance();
+            $record->fill($payload);
+            $record->save();
+
+            ActivityNormalizedSync::sync($record);
+        });
 
         Notification::make()
             ->title('Kegiatan & jadwal disimpan.')
