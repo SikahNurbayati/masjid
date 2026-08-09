@@ -338,7 +338,7 @@ class ActivitiesPageContent extends Model
     public function routineProgramsWithPushReminder(): array
     {
         return array_values(array_filter(
-            $this->rawRoutinePrograms(),
+            $this->resolvedRoutinePrograms(),
             fn (mixed $program): bool => is_array($program) && ($program['push_reminder_enabled'] ?? false),
         ));
     }

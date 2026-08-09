@@ -61,6 +61,44 @@ class ActivitiesNormalizedReadTest extends TestCase
         $this->assertTrue($holidays[0]['show_on_homepage']);
     }
 
+    public function test_routine_reminders_fall_back_to_json_when_table_is_empty(): void
+    {
+        $page = $this->page();
+        $programs = $page->routine_programs;
+        $programs[0]['push_reminder_enabled'] = true;
+        $page->routine_programs = $programs;
+        $page->save();
+
+        $this->assertSame(
+            ['routine-json'],
+            array_column($page->routineProgramsWithPushReminder(), 'id'),
+        );
+    }
+
+    public function test_routine_reminders_use_only_active_enabled_normalized_rows(): void
+    {
+        $page = $this->page();
+        $programs = $page->routine_programs;
+        $programs[0]['push_reminder_enabled'] = true;
+        $page->routine_programs = $programs;
+        $page->save();
+
+        $sourceRecord = $this->routine($page, 'routine-json', 'Sumber tabel nonaktif', 0, false);
+        $sourceRecord->push_reminder_enabled = true;
+        $sourceRecord->save();
+
+        $enabled = $this->routine($page, 'routine-enabled', 'Pengingat aktif', 1);
+        $enabled->push_reminder_enabled = true;
+        $enabled->save();
+
+        $this->routine($page, 'routine-disabled', 'Pengingat nonaktif', 2);
+
+        $this->assertSame(
+            ['routine-enabled'],
+            array_column($page->routineProgramsWithPushReminder(), 'id'),
+        );
+    }
+
     private function page(): ActivitiesPageContent
     {
         return ActivitiesPageContent::query()->create([
