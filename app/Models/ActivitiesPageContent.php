@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Support\ActivityImageSync;
+use App\Support\ActivityNormalizedSync;
 use App\Support\CmsStorage;
 use App\Support\RoutineProgramSchedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class ActivitiesPageContent extends Model
@@ -384,8 +386,12 @@ class ActivitiesPageContent extends Model
             }
         }
 
-        $this->routine_programs = $byId->values()->all();
-        $this->save();
+        DB::transaction(function () use ($byId): void {
+            $this->routine_programs = $byId->values()->all();
+            $this->save();
+
+            ActivityNormalizedSync::sync($this);
+        });
     }
 
     public function findItem(string $type, string $id): ?array
